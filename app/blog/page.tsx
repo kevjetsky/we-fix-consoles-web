@@ -32,7 +32,7 @@ export default function BlogPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full pb-10">
                     {articles.map(article => (
-                        <article key={article.id} className="group relative flex flex-col bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800 overflow-hidden hover:shadow-lg hover:shadow-primary/5 transition-all active:scale-[0.98]">
+                        <article key={article.id} className="group relative flex flex-col bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden hover:border-primary/50 transition-all active:scale-[0.98]">
                             <Link href={`/blog/${article.slug}`} className="absolute inset-0 z-10" aria-label={`Read article: ${article.title}`}></Link>
                             <div className={`h-48 w-full bg-gradient-to-br ${article.imageColor} relative border-b border-black/5 dark:border-white/5 flex items-center justify-center opacity-90 group-hover:opacity-100 transition-opacity`}>
                                 {/* Optional placeholder icon could go here */}

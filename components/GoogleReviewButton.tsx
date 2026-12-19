@@ -6,7 +6,7 @@ export function GoogleReviewButton({ label = 'Rate us on Google' }: { label?: st
       href="https://g.page/r/Caxte1x8pJY0EBM/review"
       target="_blank"
       rel="noopener noreferrer"
-      className="mt-8 flex items-center gap-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 py-3 px-6 rounded-full shadow-sm hover:shadow-md transition-all active:scale-[0.98] group"
+      className="mt-8 flex items-center gap-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 py-3 px-6 rounded-full hover:border-primary/50 transition-all active:scale-[0.98] group"
     >
       <svg className="w-5 h-5" viewBox="0 0 24 24">
         <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />

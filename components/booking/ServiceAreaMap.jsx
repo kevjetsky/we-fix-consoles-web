@@ -91,7 +91,7 @@ export default function ServiceAreaMap({ near, t }) {
         </span>
         {pinShown && (
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block size-3 rounded-full border-2 border-white shadow" style={{ backgroundColor: PIN }} />
+            <span className="inline-block size-3 rounded-full border-2 border-white" style={{ backgroundColor: PIN }} />
             {t.outsideMapYou}
           </span>
         )}

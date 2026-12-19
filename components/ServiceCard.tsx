@@ -1,6 +1,8 @@
 import { LucideIcon } from 'lucide-react';
 import React from 'react';
 import Link from 'next/link';
+import { iconTile, tile } from '@/lib/ui';
+import { cn } from '@/lib/utils';
 
 interface ServiceCardProps {
   icon: LucideIcon;
@@ -32,7 +34,7 @@ export function ServiceCard({
 }: ServiceCardProps) {
   const content = (
     <>
-      <div className="icon-pop flex items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0 size-12 group-hover:bg-primary group-hover:text-white transition-colors">
+      <div className={cn(iconTile, 'icon-pop group-hover:bg-primary group-hover:text-white transition-colors')}>
         <Icon className="icon-jump w-6 h-6" />
       </div>
       <div className="flex-1 min-w-0 flex flex-col text-left">
@@ -61,7 +63,7 @@ export function ServiceCard({
     </>
   );
 
-  const containerClasses = "group flex items-center gap-4 bg-white dark:bg-slate-900 p-4 rounded-xl shadow-sm border border-slate-100 dark:border-slate-800 transition-all active:scale-[0.98]";
+  const containerClasses = cn(tile, 'group flex items-center gap-4 p-4');
 
   if (href) {
     return (

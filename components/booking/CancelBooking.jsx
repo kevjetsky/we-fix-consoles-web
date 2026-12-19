@@ -9,6 +9,8 @@ import Link from "next/link";
 import { ArrowLeft, CalendarX2, Check, Loader2, MessageSquare } from "lucide-react";
 import { STRINGS, longDayText, windowText } from "@/lib/booking/i18n";
 import { ApiError, BOOKING_API, api, smsLink, track } from "@/lib/booking/api";
+import { primaryButton, secondaryButton } from "@/lib/ui";
+import { cn } from "@/lib/utils";
 
 function savedLang() {
   try {
@@ -133,7 +135,7 @@ export default function CancelBooking() {
   );
 
   const textButton = (
-    <a href={textHref} className="h-12 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-semibold text-text-main dark:text-white flex items-center justify-center gap-2">
+    <a href={textHref} className={cn(secondaryButton, "h-12 text-sm")}>
       <MessageSquare className="w-4 h-4 text-primary" />
       {c.textUs}
     </a>
@@ -215,7 +217,7 @@ export default function CancelBooking() {
             {summary}
             <Link
               href="/book"
-              className="w-full h-14 rounded-xl font-bold text-base text-white bg-primary hover:bg-primary-dark active:scale-[0.98] transition-all shadow-lg shadow-primary/25 flex items-center justify-center"
+              className={primaryButton}
             >
               {c.bookAgain}
             </Link>

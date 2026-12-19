@@ -6,9 +6,10 @@ import { SERVICE_CITIES } from '@/lib/areas';
 import { GOOGLE_RATING, REVIEW_QUOTES } from '@/lib/reviews';
 import { siteCopy } from '@/lib/site-copy';
 import type { Lang } from '@/lib/site-lang';
+import { card } from '@/lib/ui';
 
-const sectionClass = 'px-5 py-6 md:py-10 w-full max-w-4xl mx-auto';
-const cardClass = 'rounded-2xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm';
+const sectionClass = 'px-5 py-6 md:py-10 w-full max-w-5xl mx-auto';
+const cardClass = card;
 
 // The Google rating, a real quote or two, and a link to every review.
 export function ReviewsSection({ lang }: { lang: Lang }) {
@@ -27,7 +28,7 @@ export function ReviewsSection({ lang }: { lang: Lang }) {
         </div>
         <p className="mt-3 text-sm text-text-muted dark:text-slate-400">{t.reviewsThemes}</p>
         {REVIEW_QUOTES.map((quote) => (
-          <figure key={quote.name} className="mt-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700 p-4">
+          <figure key={quote.name} className="mt-4 rounded-xl bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-700 p-4">
             {/* Customers' own words, so never translated. */}
             <blockquote lang="en" className="text-text-main dark:text-white font-medium">&ldquo;{quote.text}&rdquo;</blockquote>
             <figcaption className="mt-1 text-sm text-text-muted dark:text-slate-400">{quote.name} · Google</figcaption>
@@ -52,7 +53,7 @@ export function FaqSection({ lang }: { lang: Lang }) {
   return (
     <section className={sectionClass}>
       <h3 className="text-xl md:text-2xl font-bold text-text-main dark:text-white mb-4">{t.faqTitle}</h3>
-      <div className={`${cardClass} divide-y divide-slate-100 dark:divide-slate-800`}>
+      <div className={`${cardClass} divide-y divide-slate-200 dark:divide-slate-700`}>
         {t.faq.map((item) => (
           <details key={item.q} className="group px-5 py-4">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold text-text-main dark:text-white [&::-webkit-details-marker]:hidden">
@@ -78,7 +79,7 @@ export function AreasSection({ lang, bookingOn }: { lang: Lang; bookingOn: boole
         {SERVICE_CITIES.map((city) => (
           <li
             key={city}
-            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-sm font-medium text-text-main dark:text-white"
+            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-sm font-medium text-text-main dark:text-white"
           >
             <MapPin className="w-3.5 h-3.5 text-primary" />
             {city}

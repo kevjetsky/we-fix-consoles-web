@@ -22,6 +22,8 @@ import { formatPrice, getService } from "@/lib/services";
 import { addOnsFor, extraLine, extrasTotal, pickedList } from "@/lib/booking/addOns";
 import { packagesOffered, visitSavings } from "@/lib/booking/packages";
 import PackagePicker from "./PackagePicker";
+import { card, iconTile, panel, primaryButton, secondaryButton, tile, tileSelected } from "@/lib/ui";
+import { cn } from "@/lib/utils";
 import ExtrasStep from "./ExtrasStep";
 import { STRINGS, dayText, houstonToday, longDateText, longDayText, monthDayText, windowText } from "@/lib/booking/i18n";
 import {
@@ -123,7 +125,7 @@ function PrimaryButton({ children, disabled, onClick, type = "button", busy }) {
       type={type}
       onClick={onClick}
       disabled={disabled || busy}
-      className="w-full h-14 rounded-xl font-bold text-base text-white bg-primary hover:bg-primary-dark active:scale-[0.98] transition-all shadow-lg shadow-primary/25 flex items-center justify-center gap-2 disabled:opacity-50 disabled:shadow-none disabled:active:scale-100"
+      className={primaryButton}
     >
       {busy && <Loader2 className="w-5 h-5 animate-spin" />}
       {children}
@@ -134,13 +136,13 @@ function PrimaryButton({ children, disabled, onClick, type = "button", busy }) {
 function CallTextButtons({ t }) {
   return (
     <div className="grid grid-cols-2 gap-3">
-      <a href={`tel:${BUSINESS_PHONE}`} className="h-14 rounded-xl font-bold text-base bg-primary text-white flex items-center justify-center gap-2 active:scale-[0.98] transition-all">
+      <a href={`tel:${BUSINESS_PHONE}`} className={primaryButton}>
         <Phone className="w-5 h-5" />
         {t.call}
       </a>
       <a
         href={SMS_LINK}
-        className="h-14 rounded-xl font-bold text-base bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-text-main dark:text-white flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
+        className={secondaryButton}
       >
         <MessageSquare className="w-5 h-5 text-primary" />
         {t.text}
@@ -153,7 +155,7 @@ function TextButton({ t, bookingId }) {
   return (
     <a
       href={smsLink(bookingId ? t.textBody(bookingId) : t.textBodyBook)}
-      className="h-14 rounded-xl font-bold text-base bg-primary text-white flex items-center justify-center gap-2 active:scale-[0.98] transition-all shadow-lg shadow-primary/25"
+      className={primaryButton}
     >
       <MessageSquare className="w-5 h-5" />
       {t.textUs(BUSINESS_PHONE_PRETTY)}
@@ -181,11 +183,7 @@ function Choice({ selected, onClick, children, disabled, className = "" }) {
       onClick={onClick}
       disabled={disabled}
       aria-pressed={selected}
-      className={`rounded-xl border text-left transition-all active:scale-[0.98] disabled:opacity-40 disabled:active:scale-100 ${
-        selected
-          ? "border-primary bg-primary/5 ring-2 ring-primary/30 dark:bg-primary/15"
-          : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-primary/50"
-      } ${className}`}
+      className={cn(selected ? tileSelected : tile, "text-left disabled:opacity-40 disabled:active:scale-100", className)}
     >
       {children}
     </button>
@@ -236,7 +234,7 @@ function SummaryCard({ t, lang, area, service, consoleId, issue, start, extras, 
     price && [t.price, price, null],
   ].filter(Boolean);
   return (
-    <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-4">
+    <div className={cn(panel, "p-4")}>
       <div className="text-xs font-bold uppercase tracking-wide text-text-muted dark:text-slate-400 mb-2">{t.summary}</div>
       <dl className="space-y-2">
         {rows.map(([label, value, target]) => (
@@ -874,7 +872,7 @@ export default function BookingFlow() {
 
       <main ref={topRef} className="flex-1 w-full max-w-xl mx-auto px-4 pt-6 pb-16 scroll-mt-20">
         {IS_BETA && step !== "disabled" && step !== "loading" && (
-          <div className="mb-4 text-xs font-semibold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg px-3 py-2">{t.demoBanner}</div>
+          <div className="mb-4 text-xs font-semibold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl px-3 py-2">{t.demoBanner}</div>
         )}
 
         {hold && (step === "details" || step === "confirm") && (
@@ -894,7 +892,7 @@ export default function BookingFlow() {
           <div className="mb-4 space-y-3">
             <Notice tone="error">{failure.text}</Notice>
             {failure.retry && !failure.callOnly && (
-              <button type="button" onClick={() => { setFailure(null); failure.retry(); }} className="w-full h-12 rounded-xl border border-primary text-primary font-bold">
+              <button type="button" onClick={() => { setFailure(null); failure.retry(); }} className={secondaryButton}>
                 {t.errors.retry}
               </button>
             )}
@@ -961,7 +959,7 @@ export default function BookingFlow() {
                     aria-describedby="address-hint"
                   />
                   {listShown && (
-                    <ul id="address-suggestions" role="listbox" className="absolute z-30 left-0 right-0 mt-1 max-h-96 overflow-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-xl p-1">
+                    <ul id="address-suggestions" role="listbox" className="absolute z-30 left-0 right-0 mt-1 max-h-96 overflow-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-1">
                       {options.map((option, index) => {
                         const exact = option.kind === "exact";
                         const active = index === activeOption;
@@ -1057,8 +1055,8 @@ export default function BookingFlow() {
                   const price = servicePrice(id);
                   return (
                     <Choice key={id} selected={service === id} onClick={() => chooseService(id)} className="w-full h-full p-4 flex items-center gap-3">
-                      <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                        <Icon className="w-5 h-5" />
+                      <div className={iconTile}>
+                        <Icon className="w-6 h-6" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="font-bold text-text-main dark:text-white">{t.services[id].label}</div>
@@ -1214,7 +1212,7 @@ export default function BookingFlow() {
             ) : slots.length === 0 ? (
               <div className="space-y-4">
                 <Notice>{t.fullyBooked}</Notice>
-                <button type="button" onClick={openDays} className="w-full h-12 rounded-xl border border-primary text-primary font-bold">
+                <button type="button" onClick={openDays} className={secondaryButton}>
                   {t.pickAnotherDay}
                 </button>
               </div>
@@ -1280,7 +1278,7 @@ export default function BookingFlow() {
               <p className="text-text-muted dark:text-slate-400 mt-1">{t.confirmSub}</p>
             </div>
             <SummaryCard t={t} lang={lang} area={area} service={repair} consoleId={consoleId} issue={issue} start={hold?.start} extras={extras} onEdit={editFromSummary} />
-            <div className="rounded-2xl border border-slate-200 dark:border-slate-700 p-4 text-sm space-y-1">
+            <div className={cn(card, "p-4 text-sm space-y-1")}>
               <div className="font-semibold text-text-main dark:text-white">{form.name}</div>
               <div className="text-text-muted dark:text-slate-400">{form.phone}</div>
               {form.email && <div className="text-text-muted dark:text-slate-400">{form.email}</div>}
@@ -1304,7 +1302,7 @@ export default function BookingFlow() {
               <h1 className="text-3xl font-extrabold text-text-main dark:text-white">{t.doneTitle}</h1>
               <p className="text-text-muted dark:text-slate-400 mt-1">{t.doneSub}</p>
             </div>
-            <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-4 space-y-2 text-sm">
+            <div className={cn(panel, "p-4 space-y-2 text-sm")}>
               <div className="flex gap-3">
                 <span className="w-14 shrink-0 text-text-muted dark:text-slate-400">{t.when}</span>
                 <span className="font-semibold text-text-main dark:text-white">
@@ -1348,10 +1346,10 @@ export default function BookingFlow() {
                 {t.addToCalendar}
               </div>
               <div className="grid grid-cols-2 gap-2.5">
-                <a href={googleCalendarLink(calendarDetails)} target="_blank" rel="noopener noreferrer" className="h-12 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-semibold text-text-main dark:text-white flex items-center justify-center">
+                <a href={googleCalendarLink(calendarDetails)} target="_blank" rel="noopener noreferrer" className={cn(secondaryButton, "h-12 text-sm")}>
                   {t.googleCalendar}
                 </a>
-                <a href={icsDataUri(calendarDetails)} download="we-fix-consoles.ics" className="h-12 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-semibold text-text-main dark:text-white flex items-center justify-center">
+                <a href={icsDataUri(calendarDetails)} download="we-fix-consoles.ics" className={cn(secondaryButton, "h-12 text-sm")}>
                   {t.appleCalendar}
                 </a>
               </div>

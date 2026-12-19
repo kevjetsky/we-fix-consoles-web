@@ -10,6 +10,8 @@ import Link from "next/link";
 import { ArrowLeft, CalendarClock, Check, Clock, Loader2, MessageSquare } from "lucide-react";
 import { STRINGS, dayText, houstonToday, longDateText, longDayText, monthDayText, windowText } from "@/lib/booking/i18n";
 import { ApiError, BOOKING_API, api, smsLink, track } from "@/lib/booking/api";
+import { primaryButton, secondaryButton } from "@/lib/ui";
+import { cn } from "@/lib/utils";
 
 const JOB_MINUTES = 60;
 const endOf = (startIso) => new Date(new Date(startIso).getTime() + JOB_MINUTES * 60000).toISOString();
@@ -216,7 +218,7 @@ export default function ChangeBooking() {
   );
 
   const textButton = (
-    <a href={textHref} className="h-12 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-semibold text-text-main dark:text-white flex items-center justify-center gap-2">
+    <a href={textHref} className={cn(secondaryButton, "h-12 text-sm")}>
       <MessageSquare className="w-4 h-4 text-primary" />
       {c.textUs}
     </a>
@@ -330,7 +332,7 @@ export default function ChangeBooking() {
             ) : slots.length === 0 ? (
               <div className="space-y-4">
                 <div className="rounded-xl border px-4 py-3 text-sm bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800 text-blue-900 dark:text-blue-200">{t.fullyBooked}</div>
-                <button type="button" onClick={() => setState("view")} className="w-full h-12 rounded-xl border border-primary text-primary font-bold">
+                <button type="button" onClick={() => setState("view")} className={secondaryButton}>
                   {t.pickAnotherDay}
                 </button>
               </div>
@@ -361,7 +363,7 @@ export default function ChangeBooking() {
               type="button"
               onClick={confirmMove}
               disabled={busy === "confirm"}
-              className="w-full h-14 rounded-xl font-bold text-base text-white bg-primary hover:bg-primary-dark active:scale-[0.98] transition-all shadow-lg shadow-primary/25 flex items-center justify-center gap-2 disabled:opacity-60 disabled:active:scale-100"
+              className={primaryButton}
             >
               {busy === "confirm" && <Loader2 className="w-5 h-5 animate-spin" />}
               {busy === "confirm" ? c.moving : c.confirm}
@@ -394,7 +396,7 @@ export default function ChangeBooking() {
               {c[refusalOf(booking)]}
             </div>
             {booking.status === "cancelled" ? (
-              <Link href="/book" className="w-full h-14 rounded-xl font-bold text-base text-white bg-primary flex items-center justify-center">
+              <Link href="/book" className={primaryButton}>
                 {t.cancel.bookAgain}
               </Link>
             ) : null}

@@ -23,7 +23,7 @@ function PackageCard({ t, item, selected, onPick }) {
       }`}
     >
       {item.recommended && (
-        <span className="absolute -top-3 left-4 rounded-full bg-primary px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-white shadow-md shadow-primary/30">
+        <span className="absolute -top-3 left-4 rounded-full bg-primary px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-white">
           {t.packages.recommended}
         </span>
       )}

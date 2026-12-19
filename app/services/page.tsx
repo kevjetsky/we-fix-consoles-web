@@ -7,6 +7,8 @@ import { LangToggle } from '@/components/LangToggle';
 import { bookingHref, localCategory, localService, serviceCategories, formatPrice } from '@/lib/services';
 import { siteCopy } from '@/lib/site-copy';
 import { useSiteLang } from '@/lib/site-lang';
+import { primaryButton } from '@/lib/ui';
+import { cn } from '@/lib/utils';
 
 // Builds with a booking API (the beta preview and the live site) link to the
 // online booking page; other builds keep the text button.
@@ -46,7 +48,7 @@ export default function Services() {
             {words.intro && (
               <p className="text-slate-500 dark:text-slate-400 text-sm mb-3 md:mb-4">{words.intro}</p>
             )}
-            <div className="space-y-3 md:space-y-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-4 lg:gap-6">
+            <div className="space-y-3 md:space-y-0 md:grid md:grid-cols-2 xl:grid-cols-3 md:gap-4 lg:gap-6">
               {category.services.map((service) => {
                 const local = localService(service, lang);
                 return (
@@ -70,7 +72,7 @@ export default function Services() {
           );
         })}
 
-        <div className="p-5 bg-primary/5 rounded-xl border border-primary/10">
+        <div className="p-5 bg-primary/5 rounded-2xl border border-primary/20">
           <div className="flex gap-3 mb-2">
             <ShieldCheck className="icon-pop w-6 h-6 text-primary" />
             <h3 className="text-slate-900 dark:text-slate-100 font-bold">{t.warrantyTitle}</h3>
@@ -83,13 +85,13 @@ export default function Services() {
 
       <div className="fixed bottom-0 left-0 right-0 w-full p-4 md:p-8 bg-gradient-to-t from-background-light via-background-light to-transparent dark:from-background-dark dark:via-background-dark pt-12 pointer-events-none z-40 flex justify-center">
         {BOOKING_ON ? (
-          <Link href="/book" className="pointer-events-auto w-full max-w-sm bg-gradient-to-r from-primary via-cyan-400 to-primary animate-gradient-x hover:brightness-110 text-white font-bold py-4 px-6 rounded-xl shadow-lg shadow-primary/30 flex items-center justify-center gap-2 transition-all active:scale-[0.98] text-base">
-            <Calendar className="w-6 h-6" />
+          <Link href="/book" className={cn(primaryButton, 'pointer-events-auto max-w-sm')}>
+            <Calendar className="w-5 h-5" />
             {t.bookAppointment}
           </Link>
         ) : (
-          <a href="sms:+13466674364?body=Hi!%20I%20would%20like%20to%20book%20an%20appointment%20for%20a%20console%20repair." className="pointer-events-auto w-full max-w-sm bg-gradient-to-r from-primary via-cyan-400 to-primary animate-gradient-x hover:brightness-110 text-white font-bold py-4 px-6 rounded-xl shadow-lg shadow-primary/30 flex items-center justify-center gap-2 transition-all active:scale-[0.98] text-base">
-            <Calendar className="w-6 h-6" />
+          <a href="sms:+13466674364?body=Hi!%20I%20would%20like%20to%20book%20an%20appointment%20for%20a%20console%20repair." className={cn(primaryButton, 'pointer-events-auto max-w-sm')}>
+            <Calendar className="w-5 h-5" />
             {t.bookAppointment}
           </a>
         )}

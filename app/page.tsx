@@ -9,15 +9,12 @@ import { AreasSection, FaqSection, ReviewsSection } from '@/components/SiteSecti
 import { bookingHref, getService, formatPrice } from '@/lib/services';
 import { siteCopy } from '@/lib/site-copy';
 import { useSiteLang } from '@/lib/site-lang';
+import { panel, primaryButton, secondaryButton } from '@/lib/ui';
+import { cn } from '@/lib/utils';
 
 // Builds with a booking API (the beta preview and the live site) link to the
 // online booking page; other builds keep the text button.
 const BOOKING_ON = Boolean(process.env.NEXT_PUBLIC_BOOKING_API);
-
-const primaryButton =
-  'w-full h-14 bg-gradient-to-r from-primary via-cyan-400 to-primary animate-gradient-x hover:brightness-110 active:scale-[0.98] transition-all text-white rounded-xl font-bold text-base shadow-lg shadow-primary/25 flex items-center justify-center gap-2';
-const secondaryButton =
-  'w-full h-14 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 active:scale-[0.98] transition-all text-text-main dark:text-white rounded-xl font-bold text-base flex items-center justify-center gap-2';
 
 export default function Home() {
   const [lang, setLang] = useSiteLang();
@@ -72,9 +69,9 @@ export default function Home() {
           <GoogleReviewButton label={t.rateUs} />
         </section>
 
-        <section className="px-5 py-6 md:py-10 w-full max-w-7xl mx-auto">
+        <section className="px-5 py-6 md:py-10 w-full max-w-5xl mx-auto">
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-            <div className="group bg-slate-50 dark:bg-slate-800/50 p-5 rounded-2xl border border-slate-100 dark:border-slate-800 flex flex-col items-start gap-3">
+            <div className={cn(panel, 'group p-5 flex flex-col items-start gap-3')}>
               <div className="icon-pop w-10 h-10 rounded-full bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 flex items-center justify-center">
                 <Truck className="icon-jump w-6 h-6" />
               </div>
@@ -83,7 +80,7 @@ export default function Home() {
                 <p className="text-xs text-text-muted dark:text-slate-400 mt-1">{t.trustDoorText}</p>
               </div>
             </div>
-            <div className="group bg-slate-50 dark:bg-slate-800/50 p-5 rounded-2xl border border-slate-100 dark:border-slate-800 flex flex-col items-start gap-3">
+            <div className={cn(panel, 'group p-5 flex flex-col items-start gap-3')}>
               <div className="icon-pop w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center">
                 <ShieldCheck className="icon-jump w-6 h-6" />
               </div>
@@ -92,7 +89,7 @@ export default function Home() {
                 <p className="text-xs text-text-muted dark:text-slate-400 mt-1">{t.trustWarrantyText}</p>
               </div>
             </div>
-            <div className="group bg-slate-50 dark:bg-slate-800/50 p-5 rounded-2xl border border-slate-100 dark:border-slate-800 flex flex-col items-start gap-3 col-span-2 lg:col-span-1">
+            <div className={cn(panel, 'group p-5 flex flex-col items-start gap-3 col-span-2 lg:col-span-1')}>
               <div className="flex items-center gap-3 mb-1">
                 <div className="icon-pop w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 flex items-center justify-center">
                   <Banknote className="icon-jump w-6 h-6" />
@@ -104,7 +101,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="px-5 py-6 md:py-10 w-full max-w-7xl mx-auto">
+        <section className="px-5 py-6 md:py-10 w-full max-w-5xl mx-auto">
           <div className="flex items-center justify-between mb-4 md:mb-8">
             <h3 className="text-lg md:text-2xl font-bold text-text-main dark:text-white">{t.popular}</h3>
             <Link href="/services" className="text-primary text-sm md:text-base font-semibold hover:text-primary-dark">{t.viewAll}</Link>
@@ -151,19 +148,19 @@ export default function Home() {
         <AreasSection lang={lang} bookingOn={BOOKING_ON} />
         <FaqSection lang={lang} />
 
-        <section className="px-5 py-6 md:py-10 w-full max-w-7xl mx-auto">
-          <div className="bg-slate-50 dark:bg-slate-800/50 rounded-3xl p-8 md:p-12 border border-slate-100 dark:border-slate-800 flex flex-col items-center text-center shadow-sm">
+        <section className="px-5 py-6 md:py-10 w-full max-w-5xl mx-auto">
+          <div className={cn(panel, 'p-8 md:p-12 flex flex-col items-center text-center')}>
             <h3 className="text-2xl md:text-4xl font-extrabold text-text-main dark:text-white mb-4">{t.blogTitle}</h3>
             <p className="text-slate-500 dark:text-slate-400 text-sm md:text-lg max-w-2xl mb-8">{t.blogText}</p>
-            <Link href="/blog" className="h-12 md:h-14 px-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-[0.98] transition-all text-text-main dark:text-white rounded-xl font-bold text-base flex items-center justify-center gap-2 shadow-sm">
+            <Link href="/blog" className={cn(secondaryButton, 'w-auto px-8')}>
               {t.blogButton}
               <ArrowRight className="w-5 h-5 text-primary" />
             </Link>
           </div>
         </section>
 
-        <section className="px-5 py-6 md:py-12 w-full max-w-4xl mx-auto">
-          <div className="bg-gradient-to-br from-primary to-blue-700 rounded-2xl p-6 md:p-12 text-white text-center shadow-lg shadow-blue-500/20">
+        <section className="px-5 py-6 md:py-12 w-full max-w-5xl mx-auto">
+          <div className="bg-gradient-to-br from-primary to-blue-700 rounded-2xl p-6 md:p-12 text-white text-center">
             <h3 className="text-xl md:text-3xl font-bold mb-2 md:mb-4">{t.ctaTitle}</h3>
             <p className="text-blue-100 text-sm md:text-lg mb-6 md:mb-8 max-w-xl mx-auto">{t.ctaText}</p>
             {/* Book or text, never a call: the owner can't take calls on jobs. */}

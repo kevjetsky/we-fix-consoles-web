@@ -5,6 +5,7 @@
 import { Check, Minus, Plus } from "lucide-react";
 import { formatPrice } from "@/lib/services";
 import { ADD_ONS, extrasSavings, extrasTotal, pickedList } from "@/lib/booking/addOns";
+import { iconTile } from "@/lib/ui";
 
 function Stepper({ t, qty, max, onChange }) {
   const button = "flex size-10 items-center justify-center rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-text-main dark:text-white disabled:opacity-40";
@@ -40,13 +41,13 @@ function ExtraCard({ t, id, qty, onChange }) {
       }`}
     >
       {saving > 0 && (
-        <span className="absolute -top-3.5 right-4 rounded-full bg-green-600 px-3.5 py-1 text-base font-extrabold text-white shadow-md shadow-green-600/30">
+        <span className="absolute -top-3.5 right-4 rounded-full bg-green-600 px-3.5 py-1 text-base font-extrabold text-white">
           {perUnit ? t.extras.saveEach(formatPrice(saving)) : t.extras.save(formatPrice(saving))}
         </span>
       )}
       <div className="flex items-start gap-3">
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-          <Icon className="w-5 h-5" />
+        <div className={iconTile}>
+          <Icon className="w-6 h-6" />
         </div>
         <div className="flex-1 min-w-0">
           <div className="font-bold text-text-main dark:text-white">{words.name}</div>
