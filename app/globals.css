@@ -7,7 +7,24 @@
   --color-background-dark: #101622;
   --color-text-main: #0d121b;
   --color-text-muted: #4c669a;
-  --font-display: var(--font-fredoka), sans-serif;
+
+  /* Bricolage Grotesque for heading words; Figtree for reading, buttons and
+     every number (its numbers are round and plain); Geist Mono for small labels
+     (turnaround, tags, the booking step count). A heading with a number in it
+     takes font-sans. */
+  --font-display: var(--font-bricolage), var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
 }
 
 @layer utilities {
@@ -24,6 +41,13 @@
     animation: gradient-x 8s ease-in-out infinite;
     background-size: 200% 200%;
   }
+}
+
+/* A faint dot grid, like a cutting mat on the repair bench. Set the dot color
+   with [--dots:…] on the element; it defaults to a light slate. */
+@utility bg-dots {
+  background-image: radial-gradient(var(--dots, rgb(148 163 184 / 0.45)) 1px, transparent 1.5px);
+  background-size: 22px 22px;
 }
 
 @keyframes gradient-x {

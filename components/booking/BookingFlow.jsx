@@ -3,26 +3,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import {
-  ArrowLeft,
-  BadgeCheck,
-  CalendarPlus,
-  Check,
-  Clock,
-  HelpCircle,
-  Loader2,
-  MapPin,
-  MessageSquare,
-  Phone,
-  ShieldCheck,
-  Star,
-  Wrench,
-} from "lucide-react";
+import { ArrowLeft, BadgeCheck, CalendarPlus, Check, Clock, HelpCircle, Loader2, MapPin, MessageSquare, Phone, ShieldCheck, Star, Wrench, Tag } from "lucide-react";
 import { formatPrice, getService } from "@/lib/services";
 import { addOnsFor, extraLine, extrasTotal, pickedList } from "@/lib/booking/addOns";
 import { packagesOffered, visitSavings } from "@/lib/booking/packages";
 import PackagePicker from "./PackagePicker";
-import { card, iconTile, panel, primaryButton, secondaryButton, tile, tileSelected } from "@/lib/ui";
+import { card, iconTile, panel, primaryButton, secondaryButton, tile, tileSelected, pillButton, savings } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 import ExtrasStep from "./ExtrasStep";
 import { STRINGS, dayText, houstonToday, longDateText, longDayText, monthDayText, windowText } from "@/lib/booking/i18n";
@@ -144,7 +130,7 @@ function CallTextButtons({ t }) {
         href={SMS_LINK}
         className={secondaryButton}
       >
-        <MessageSquare className="w-5 h-5 text-primary" />
+        <MessageSquare className="w-5 h-5 text-primary dark:text-blue-400" />
         {t.text}
       </a>
     </div>
@@ -183,7 +169,7 @@ function Choice({ selected, onClick, children, disabled, className = "" }) {
       onClick={onClick}
       disabled={disabled}
       aria-pressed={selected}
-      className={cn(selected ? tileSelected : tile, "text-left disabled:opacity-40 disabled:active:scale-100", className)}
+      className={cn(selected ? tileSelected : tile, "text-left disabled:opacity-40", className)}
     >
       {children}
     </button>
@@ -242,7 +228,7 @@ function SummaryCard({ t, lang, area, service, consoleId, issue, start, extras, 
             <dt className="w-14 shrink-0 text-sm text-text-muted dark:text-slate-400">{label}</dt>
             <dd className="flex-1 text-sm font-semibold text-text-main dark:text-white whitespace-pre-line break-words">{value}</dd>
             {onEdit && target && (
-              <button type="button" onClick={() => onEdit(target)} className="text-sm font-semibold text-primary shrink-0">
+              <button type="button" onClick={() => onEdit(target)} className="text-sm font-semibold text-primary dark:text-blue-400 shrink-0">
                 {t.edit}
               </button>
             )}
@@ -250,7 +236,10 @@ function SummaryCard({ t, lang, area, service, consoleId, issue, start, extras, 
         ))}
       </dl>
       {visitSavings(service, extras) > 0 && (
-        <div className="mt-3 rounded-xl bg-green-600 px-3 py-2 text-center text-lg font-extrabold text-white">{t.extras.youSave(formatPrice(visitSavings(service, extras)))}</div>
+        <div className={cn(savings, "mt-3 flex w-full py-2 text-lg")}>
+          <Tag className="w-5 h-5" />
+          {t.extras.youSave(formatPrice(visitSavings(service, extras)))}
+        </div>
       )}
     </div>
   );
@@ -741,7 +730,15 @@ export default function BookingFlow() {
     if (form.phone.replace(/\D/g, "").length !== 10) errors.phone = t.errors.invalid_phone;
     if (form.email.trim() && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(form.email.trim())) errors.email = t.errors.invalid_email;
     setFieldErrors(errors);
-    if (Object.keys(errors).length === 0) go("confirm");
+    const first = ["name", "phone", "email"].find((key) => errors[key]);
+    if (!first) {
+      go("confirm");
+      return;
+    }
+    // Take the customer to the first field to fix, clear of the sticky header.
+    const input = event.currentTarget.elements.namedItem(first);
+    input?.focus({ preventScroll: true });
+    input?.scrollIntoView({ block: "center", behavior: "smooth" });
   }
 
   async function confirmBooking() {
@@ -852,20 +849,20 @@ export default function BookingFlow() {
             </Link>
           )}
           <div className="flex-1 min-w-0">
-            <div className="text-base font-bold text-text-main dark:text-white truncate">{t.pageTitle}</div>
-            {stepNumber > 0 && <div className="text-xs text-text-muted dark:text-slate-400">{t.stepOf(stepNumber, STEPS.length)}</div>}
+            <div className="font-display text-base font-bold tracking-tight text-text-main dark:text-white truncate">{t.pageTitle}</div>
+            {stepNumber > 0 && <div className="font-mono text-[11px] uppercase tracking-wide text-text-muted dark:text-slate-400">{t.stepOf(stepNumber, STEPS.length)}</div>}
           </div>
           <button
             type="button"
             onClick={() => setLang(lang === "en" ? "es" : "en")}
-            className="h-9 px-3 rounded-full border border-slate-200 dark:border-slate-700 text-sm font-semibold text-text-main dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
+            className={pillButton}
           >
             {t.langToggle}
           </button>
         </div>
         {stepNumber > 0 && (
           <div className="h-1 bg-slate-200 dark:bg-slate-800">
-            <div className="h-1 bg-primary transition-all duration-300" style={{ width: `${(stepNumber / STEPS.length) * 100}%` }} />
+            <div className="h-1 rounded-r-full bg-gradient-to-r from-primary to-cyan-400 transition-all duration-300" style={{ width: `${(stepNumber / STEPS.length) * 100}%` }} />
           </div>
         )}
       </header>
@@ -901,7 +898,7 @@ export default function BookingFlow() {
         )}
 
         {step === "loading" && (
-          <div className="flex justify-center py-24 text-primary">
+          <div className="flex justify-center py-24 text-primary dark:text-blue-400">
             <Loader2 className="w-8 h-8 animate-spin" />
           </div>
         )}
@@ -916,7 +913,7 @@ export default function BookingFlow() {
 
         {step === "address" && (
           <section>
-            <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-3 py-1 rounded-full text-sm font-bold mb-4">
+            <div className="inline-flex items-center gap-2 bg-primary/10 text-primary dark:text-blue-400 px-3 py-1 rounded-full text-sm font-bold mb-4">
               <MapPin className="w-4 h-4" />
               Houston, TX
             </div>
@@ -976,7 +973,7 @@ export default function BookingFlow() {
                               }}
                               className={`w-full text-left rounded-lg px-3 py-3 flex items-start gap-2.5 ${active ? "bg-slate-100 dark:bg-slate-700" : "hover:bg-slate-50 dark:hover:bg-slate-700"}`}
                             >
-                              {exact ? <BadgeCheck className="w-5 h-5 mt-0.5 text-primary shrink-0" /> : <MapPin className="w-5 h-5 mt-0.5 text-slate-400 shrink-0" />}
+                              {exact ? <BadgeCheck className="w-5 h-5 mt-0.5 text-primary dark:text-blue-400 shrink-0" /> : <MapPin className="w-5 h-5 mt-0.5 text-slate-400 shrink-0" />}
                               <span className="min-w-0">
                                 <span className={`block truncate text-sm text-text-main dark:text-white ${exact ? "font-bold" : "font-semibold"}`}>{option.item.line1}</span>
                                 <span className="block truncate text-xs text-text-muted dark:text-slate-400">{option.item.line2}</span>
@@ -1003,15 +1000,15 @@ export default function BookingFlow() {
             </form>
             <div className="mt-8 grid grid-cols-3 gap-2 text-center text-xs text-text-muted dark:text-slate-400">
               <div className="flex flex-col items-center gap-1">
-                <ShieldCheck className="w-5 h-5 text-primary" />
+                <ShieldCheck className="w-5 h-5 text-primary dark:text-blue-400" />
                 {t.badges.warranty}
               </div>
               <div className="flex flex-col items-center gap-1">
-                <Wrench className="w-5 h-5 text-primary" />
+                <Wrench className="w-5 h-5 text-primary dark:text-blue-400" />
                 {t.badges.noFix}
               </div>
               <div className="flex flex-col items-center gap-1">
-                <MapPin className="w-5 h-5 text-primary" />
+                <MapPin className="w-5 h-5 text-primary dark:text-blue-400" />
                 {t.badges.door}
               </div>
             </div>
@@ -1027,7 +1024,7 @@ export default function BookingFlow() {
             <p className="text-text-muted dark:text-slate-400 mb-6">{t.outsideWhere(outside?.zip, outside?.city)}</p>
             <ServiceAreaMap near={outside?.near} t={t} />
             <PrimaryButton onClick={tryAnotherAddress}>{t.tryAnother}</PrimaryButton>
-            <a href={SMS_LINK} className="mt-6 inline-flex items-center gap-2 text-primary font-semibold">
+            <a href={SMS_LINK} className="mt-6 inline-flex items-center gap-2 text-primary dark:text-blue-400 font-semibold">
               <MessageSquare className="w-4 h-4" />
               {t.outsideQuestions}
             </a>
@@ -1039,9 +1036,9 @@ export default function BookingFlow() {
             <div>
               {area && (
                 <div className="mb-5 flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 px-3 py-2.5 text-sm">
-                  <MapPin className="w-4 h-4 text-primary shrink-0" />
+                  <MapPin className="w-4 h-4 text-primary dark:text-blue-400 shrink-0" />
                   <span className="flex-1 min-w-0 truncate font-semibold text-text-main dark:text-white">{area.address}</span>
-                  <button type="button" onClick={() => go("address")} className="font-semibold text-primary shrink-0">
+                  <button type="button" onClick={() => go("address")} className="font-semibold text-primary dark:text-blue-400 shrink-0">
                     {t.edit}
                   </button>
                 </div>
@@ -1082,7 +1079,7 @@ export default function BookingFlow() {
 
             {service && (
               <div ref={deviceRef} className="scroll-mt-24">
-                <h2 className="text-lg font-bold text-text-main dark:text-white mb-3">{t.deviceTitle[SERVICES[service].devices]}</h2>
+                <h2 className="font-sans text-lg font-bold text-text-main dark:text-white mb-3">{t.deviceTitle[SERVICES[service].devices]}</h2>
                 <div className="grid grid-cols-2 gap-2.5">
                   {DEVICE_IDS[SERVICES[service].devices].map((id) => (
                     <Choice key={id} selected={consoleId === id} onClick={() => chooseDevice(id)} className="p-3.5 font-semibold text-sm text-text-main dark:text-white">
@@ -1140,7 +1137,7 @@ export default function BookingFlow() {
             {days === null ? (
               <div className="grid grid-cols-2 gap-2.5">
                 <p className="col-span-2 flex items-center gap-2 text-sm text-text-muted dark:text-slate-400 mb-1">
-                  <Loader2 className="w-4 h-4 animate-spin text-primary" />
+                  <Loader2 className="w-4 h-4 animate-spin text-primary dark:text-blue-400" />
                   {t.checkingRoute}
                 </p>
                 {Array.from({ length: 6 }, (_, i) => (
@@ -1198,7 +1195,7 @@ export default function BookingFlow() {
               </div>
             )}
             {date && (
-              <p className="text-sm font-semibold text-primary mt-3 mb-4">
+              <p className="text-sm font-semibold text-primary dark:text-blue-400 mt-3 mb-4">
                 {relativeDay(date) ? `${relativeDay(date)} · ` : ""}
                 {longDateText(date, lang)}
               </p>
@@ -1220,10 +1217,10 @@ export default function BookingFlow() {
               <div className="space-y-2.5">
                 {slots.map((slot) => (
                   <Choice key={slot.start} selected={hold?.start === slot.start} disabled={Boolean(busy)} onClick={() => pickSlot(slot)} className="w-full px-4 py-4 flex items-center gap-3">
-                    <Clock className="w-5 h-5 text-primary shrink-0" />
+                    <Clock className="w-5 h-5 text-primary dark:text-blue-400 shrink-0" />
                     <span className="flex-1 font-bold text-text-main dark:text-white">{windowText(slot.start, endOf(slot.start), t)}</span>
                     {busy === slot.start ? (
-                      <span className="flex items-center gap-1 text-sm text-primary">
+                      <span className="flex items-center gap-1 text-sm text-primary dark:text-blue-400">
                         <Loader2 className="w-4 h-4 animate-spin" />
                         {t.holding}
                       </span>
@@ -1247,13 +1244,13 @@ export default function BookingFlow() {
             <h1 className="text-2xl font-extrabold text-text-main dark:text-white mb-4">{t.detailsTitle}</h1>
             <form onSubmit={reviewDetails} className="space-y-4" noValidate>
               <Field label={t.name} error={fieldErrors.name}>
-                <input className={inputClass} type="text" autoComplete="name" maxLength={60} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+                <input className={inputClass} name="name" type="text" autoComplete="name" maxLength={60} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
               </Field>
               <Field label={t.phone} error={fieldErrors.phone}>
-                <input className={inputClass} type="tel" inputMode="tel" autoComplete="tel-national" placeholder="(346) 555-0123" value={form.phone} onChange={(e) => setForm({ ...form, phone: formatPhoneInput(e.target.value) })} />
+                <input className={inputClass} name="phone" type="tel" inputMode="tel" autoComplete="tel-national" placeholder="(346) 555-0123" value={form.phone} onChange={(e) => setForm({ ...form, phone: formatPhoneInput(e.target.value) })} />
               </Field>
               <Field label={t.email} error={fieldErrors.email}>
-                <input className={inputClass} type="email" inputMode="email" autoComplete="email" maxLength={254} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+                <input className={inputClass} name="email" type="email" inputMode="email" autoComplete="email" maxLength={254} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
                 {emailLive && <span className="block text-xs text-text-muted dark:text-slate-400 mt-1.5">{t.emailHint}</span>}
               </Field>
               <Field label={t.notes}>
@@ -1283,7 +1280,7 @@ export default function BookingFlow() {
               <div className="text-text-muted dark:text-slate-400">{form.phone}</div>
               {form.email && <div className="text-text-muted dark:text-slate-400">{form.email}</div>}
               {form.notes && <div className="text-text-muted dark:text-slate-400 whitespace-pre-line">{form.notes}</div>}
-              <button type="button" onClick={() => go("details")} className="text-primary font-semibold pt-1">
+              <button type="button" onClick={() => go("details")} className="text-primary dark:text-blue-400 font-semibold pt-1">
                 {t.edit}
               </button>
             </div>
@@ -1332,7 +1329,10 @@ export default function BookingFlow() {
                 </div>
               )}
               {visitSavings(repair, result.addOns) > 0 && (
-                <div className="rounded-xl bg-green-600 px-3 py-2 text-center text-lg font-extrabold text-white">{t.extras.youSave(formatPrice(visitSavings(repair, result.addOns)))}</div>
+                <div className={cn(savings, "flex w-full py-2 text-lg")}>
+                  <Tag className="w-5 h-5" />
+                  {t.extras.youSave(formatPrice(visitSavings(repair, result.addOns)))}
+                </div>
               )}
               <div className="flex gap-3">
                 <span className="w-14 shrink-0 text-text-muted dark:text-slate-400">{t.bookingId}</span>
@@ -1342,7 +1342,7 @@ export default function BookingFlow() {
             {result.smsConsent && <Notice>{t.willText}</Notice>}
             <div>
               <div className="text-sm font-bold text-text-main dark:text-white mb-2 flex items-center gap-2">
-                <CalendarPlus className="w-4 h-4 text-primary" />
+                <CalendarPlus className="w-4 h-4 text-primary dark:text-blue-400" />
                 {t.addToCalendar}
               </div>
               <div className="grid grid-cols-2 gap-2.5">
@@ -1358,7 +1358,7 @@ export default function BookingFlow() {
               <p className="text-center text-sm text-text-muted dark:text-slate-400 mb-2">{t.questions}</p>
               <TextButton t={t} bookingId={result.bookingId} />
             </div>
-            <Link href="/" className="block text-center text-primary font-semibold">
+            <Link href="/" className="block text-center text-primary dark:text-blue-400 font-semibold">
               we-fix-consoles.com
             </Link>
           </section>

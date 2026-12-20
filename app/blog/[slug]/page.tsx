@@ -1,9 +1,15 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, Clock, Calendar, Facebook, Instagram } from 'lucide-react';
+import { Clock, Calendar } from 'lucide-react';
+import { SiteHeader } from '@/components/SiteHeader';
+import { SiteFooter } from '@/components/SiteFooter';
 import { articles, getArticleBySlug } from '@/lib/articles';
-import { primaryButton } from '@/lib/ui';
+import { siteCopy } from '@/lib/site-copy';
+import { panel, primaryButton, tag } from '@/lib/ui';
 import { cn } from '@/lib/utils';
+
+// The blog is in English only.
+const t = siteCopy('en');
 
 // Generate static params for all articles setup in the array
 export function generateStaticParams() {
@@ -45,23 +51,16 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
     return (
         <div className="relative flex min-h-screen w-full flex-col bg-background-light dark:bg-background-dark">
-            <header className="sticky top-0 z-50 bg-background-light/90 dark:bg-background-dark/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
-                <div className="flex items-center p-4 md:px-10 lg:px-24 justify-between w-full max-w-7xl mx-auto">
-                    <Link href="/blog" className="flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-900 dark:text-slate-100">
-                        <ArrowLeft className="w-6 h-6" />
-                    </Link>
-                    <h2 className="text-slate-900 dark:text-slate-100 text-lg md:text-xl font-bold leading-tight tracking-[-0.015em] flex-1 text-center pr-10">WE FIX CONSOLES</h2>
-                </div>
-            </header>
+            <SiteHeader backHref="/blog" />
 
-            <main className="flex-1 w-full flex flex-col items-center px-5 py-8 md:py-16">
+            <main className="flex-1 w-full flex flex-col items-center px-5 pt-8 pb-12 md:pt-14 md:pb-20">
                 <article className="w-full max-w-3xl">
                     <div className="mb-8 md:mb-12">
                         <div className="flex items-center gap-3 mb-6">
-                            <span className="text-xs uppercase tracking-wider font-bold text-primary bg-primary/10 px-3 py-1.5 rounded-full">{article.category}</span>
+                            <span className={tag}>{article.category}</span>
                         </div>
 
-                        <h1 className="text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white leading-tight mb-6 tracking-tight">
+                        <h1 className="text-3xl md:text-5xl font-extrabold text-text-main dark:text-white leading-[1.1] mb-6 tracking-tight">
                             {article.title}
                         </h1>
 
@@ -77,20 +76,20 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
                         </div>
                     </div>
 
-                    <div className={`w-full h-48 md:h-80 rounded-2xl bg-gradient-to-br ${article.imageColor} mb-10 md:mb-16 flex items-center justify-center`}>
-                        {/* Optional featured image would go here */}
+                    <div className={`relative overflow-hidden w-full h-48 md:h-80 rounded-2xl bg-gradient-to-br ${article.imageColor} mb-10 md:mb-14`}>
+                        <div aria-hidden="true" className="absolute inset-0 bg-dots [--dots:rgb(255_255_255/0.22)]" />
                     </div>
 
                     <div className="prose prose-slate dark:prose-invert prose-lg max-w-none w-full">
                         {article.content.map((paragraph, index) => (
-                            <p key={index} className="text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
+                            <p key={index} className="text-slate-600 dark:text-slate-300 text-[17px] md:text-lg leading-[1.75] mb-6">
                                 {paragraph}
                             </p>
                         ))}
                     </div>
 
-                    <div className="mt-12 md:mt-20 p-8 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700 text-center">
-                        <h3 className="text-xl md:text-2xl font-bold text-slate-900 dark:text-white mb-3">Need a Console Repair?</h3>
+                    <div className={cn(panel, 'mt-12 md:mt-16 p-8 md:p-10 text-center')}>
+                        <h3 className="text-2xl md:text-3xl font-bold tracking-tight text-text-main dark:text-white mb-3">Need a Console Repair?</h3>
                         <p className="text-slate-500 dark:text-slate-400 mb-6">Our experts in Houston are ready to help point you in the right direction.</p>
                         <Link href="/services" className={cn(primaryButton, 'inline-flex w-auto px-8')}>
                             View Our Services
@@ -99,24 +98,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
                 </article>
             </main>
 
-            <footer className="w-full py-8 bg-slate-50 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center mt-auto">
-                <div className="flex items-center gap-6 mb-4">
-                    <a href="https://facebook.com/we.fix.consoles" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-primary transition-colors" aria-label="Facebook">
-                        <Facebook className="w-6 h-6" />
-                    </a>
-                    <a href="https://instagram.com/we.fix.consoles" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-primary transition-colors" aria-label="Instagram">
-                        <Instagram className="w-6 h-6" />
-                    </a>
-                    <a href="https://tiktok.com/@we.fix.consoles" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-primary transition-colors" aria-label="TikTok">
-                        <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
-                        </svg>
-                    </a>
-                </div>
-                <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
-                    &copy; {new Date().getFullYear()} We-Fix-Consoles. All rights reserved.
-                </p>
-            </footer>
+            <SiteFooter textUs={t.footerText} rights={t.rights} />
         </div>
     );
 }

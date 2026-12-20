@@ -9,7 +9,7 @@ import Link from "next/link";
 import { ArrowLeft, CalendarX2, Check, Loader2, MessageSquare } from "lucide-react";
 import { STRINGS, longDayText, windowText } from "@/lib/booking/i18n";
 import { ApiError, BOOKING_API, api, smsLink, track } from "@/lib/booking/api";
-import { primaryButton, secondaryButton } from "@/lib/ui";
+import { primaryButton, secondaryButton, pillButton } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 
 function savedLang() {
@@ -136,7 +136,7 @@ export default function CancelBooking() {
 
   const textButton = (
     <a href={textHref} className={cn(secondaryButton, "h-12 text-sm")}>
-      <MessageSquare className="w-4 h-4 text-primary" />
+      <MessageSquare className="w-4 h-4 text-primary dark:text-blue-400" />
       {c.textUs}
     </a>
   );
@@ -148,11 +148,11 @@ export default function CancelBooking() {
           <Link href="/" aria-label="We-Fix-Consoles" className="flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-text-main dark:text-white">
             <ArrowLeft className="w-6 h-6" />
           </Link>
-          <div className="flex-1 min-w-0 text-base font-bold text-text-main dark:text-white truncate">{c.pageTitle}</div>
+          <div className="flex-1 min-w-0 font-display text-base font-bold tracking-tight text-text-main dark:text-white truncate">{c.pageTitle}</div>
           <button
             type="button"
             onClick={() => setLang(lang === "en" ? "es" : "en")}
-            className="h-9 px-3 rounded-full border border-slate-200 dark:border-slate-700 text-sm font-semibold text-text-main dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
+            className={pillButton}
           >
             {t.langToggle}
           </button>
@@ -162,7 +162,7 @@ export default function CancelBooking() {
       <main className="flex-1 w-full max-w-xl mx-auto px-4 pt-6 pb-16">
         {state === "loading" && (
           <div className="flex flex-col items-center gap-3 pt-16 text-text-muted dark:text-slate-400">
-            <Loader2 className="w-7 h-7 animate-spin text-primary" />
+            <Loader2 className="w-7 h-7 animate-spin text-primary dark:text-blue-400" />
             <span>{c.loading}</span>
           </div>
         )}
@@ -185,7 +185,7 @@ export default function CancelBooking() {
                   {busy && <Loader2 className="w-5 h-5 animate-spin" />}
                   {busy ? c.cancelling : c.button}
                 </button>
-                <Link href="/" className="block text-center text-primary font-semibold">
+                <Link href="/" className="block text-center text-primary dark:text-blue-400 font-semibold">
                   {c.keep}
                 </Link>
                 {booking.canChange && (
@@ -232,7 +232,7 @@ export default function CancelBooking() {
             </div>
             <p className="text-text-main dark:text-slate-200">{problem === "network" ? t.errors.network : c[problem]}</p>
             {problem === "network" && (
-              <button type="button" onClick={() => load(token)} className="text-primary font-semibold">
+              <button type="button" onClick={() => load(token)} className="text-primary dark:text-blue-400 font-semibold">
                 {t.errors.retry}
               </button>
             )}

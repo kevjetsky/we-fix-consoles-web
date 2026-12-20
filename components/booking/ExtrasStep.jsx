@@ -2,10 +2,11 @@
 
 // The "While we're there" step of the booking page: extras for the same visit,
 // at a lower price than booking them on their own (lib/booking/addOns.js).
-import { Check, Minus, Plus } from "lucide-react";
+import { Check, Minus, Plus, Tag } from "lucide-react";
 import { formatPrice } from "@/lib/services";
 import { ADD_ONS, extrasSavings, extrasTotal, pickedList } from "@/lib/booking/addOns";
-import { iconTile } from "@/lib/ui";
+import { iconTile, savings } from "@/lib/ui";
+import { cn } from "@/lib/utils";
 
 function Stepper({ t, qty, max, onChange }) {
   const button = "flex size-10 items-center justify-center rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-text-main dark:text-white disabled:opacity-40";
@@ -41,7 +42,8 @@ function ExtraCard({ t, id, qty, onChange }) {
       }`}
     >
       {saving > 0 && (
-        <span className="absolute -top-3.5 right-4 rounded-full bg-green-600 px-3.5 py-1 text-base font-extrabold text-white">
+        <span className={cn(savings, "absolute -top-4 right-4 rounded-full py-1 text-base")}>
+          <Tag className="w-4 h-4" />
           {perUnit ? t.extras.saveEach(formatPrice(saving)) : t.extras.save(formatPrice(saving))}
         </span>
       )}
@@ -76,7 +78,7 @@ function ExtraCard({ t, id, qty, onChange }) {
         onClick={() => onChange(added ? 0 : 1)}
         aria-pressed={added}
         className={`mt-3 w-full h-12 rounded-xl font-bold text-base flex items-center justify-center gap-2 active:scale-[0.98] transition-all ${
-          added ? "bg-primary text-white" : "border-2 border-primary text-primary bg-white dark:bg-slate-800"
+          added ? "bg-primary text-white" : "border-2 border-primary dark:border-blue-400 text-primary dark:text-blue-400 bg-white dark:bg-slate-800"
         }`}
       >
         {added ? <Check className="w-5 h-5" strokeWidth={3} /> : <Plus className="w-5 h-5" />}

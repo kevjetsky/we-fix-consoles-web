@@ -37,7 +37,7 @@ export const articles: Article[] = [
         content: [
             'A damaged HDMI port is one of the most common console repair issues. If your PlayStation, Xbox, or Nintendo Switch shows no image, flickering video, or only works when the cable is held at an angle, the HDMI port may be damaged.',
             'Many people keep using the console like that, and that is where the real mess starts. A bad HDMI connection can lead to more motherboard damage if the port gets worse over time. What starts as a simple HDMI port repair can become a more expensive board-level repair.',
-            'At WE FIX CONSOLES, we repair HDMI port issues on gaming consoles with proper soldering and testing. If your console has no display, bring it in before the damage grows.'
+            'At WE FIX CONSOLES, we repair HDMI port issues on gaming consoles with proper soldering and testing. If your console has no display, book a visit before the damage grows: we come to you.'
         ],
         date: 'March 6, 2026',
         readTime: '3 min read',

@@ -3,9 +3,11 @@
 // "Pick your package": the HDMI repair alone, or with more done while the PS5 is
 // already open, each with what it saves (lib/booking/packages.js). The cheapest
 // is never pushed: the one picked is the customer's own choice.
-import { Check } from "lucide-react";
+import { Check, Tag } from "lucide-react";
 import { formatPrice } from "@/lib/services";
 import { PACKAGES, packageSaving } from "@/lib/booking/packages";
+import { savings } from "@/lib/ui";
+import { cn } from "@/lib/utils";
 
 function PackageCard({ t, item, selected, onPick }) {
   const words = t.packages.items[item.id];
@@ -56,7 +58,10 @@ function PackageCard({ t, item, selected, onPick }) {
         </div>
       </div>
       {saving > 0 && (
-        <div className="mt-3 rounded-lg bg-green-600 px-3 py-1.5 text-center text-sm font-extrabold text-white">{t.packages.save(formatPrice(saving))}</div>
+        <div className={cn(savings, "mt-3 text-sm")}>
+          <Tag className="w-4 h-4" />
+          {t.packages.save(formatPrice(saving))}
+        </div>
       )}
     </button>
   );

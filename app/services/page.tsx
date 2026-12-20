@@ -1,13 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowLeft, ShieldCheck, Calendar } from 'lucide-react';
+import { ShieldCheck, Calendar, MousePointerClick } from 'lucide-react';
 import { ServiceCard } from '@/components/ServiceCard';
 import { LangToggle } from '@/components/LangToggle';
+import { SiteHeader } from '@/components/SiteHeader';
 import { bookingHref, localCategory, localService, serviceCategories, formatPrice } from '@/lib/services';
 import { siteCopy } from '@/lib/site-copy';
 import { useSiteLang } from '@/lib/site-lang';
-import { primaryButton } from '@/lib/ui';
+import { container, primaryButton } from '@/lib/ui';
 import { cn } from '@/lib/utils';
 
 // Builds with a booking API (the beta preview and the live site) link to the
@@ -15,7 +16,7 @@ import { cn } from '@/lib/utils';
 const BOOKING_ON = Boolean(process.env.NEXT_PUBLIC_BOOKING_API);
 
 function FreeBadge({ label }: { label: string }) {
-  return <div className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 px-3 py-1 rounded-full text-xs font-bold">{label}</div>;
+  return <div className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 px-3 py-1 rounded-full text-sm font-bold">{label}</div>;
 }
 
 export default function Services() {
@@ -23,32 +24,31 @@ export default function Services() {
   const t = siteCopy(lang);
   return (
     <div className="relative flex min-h-screen w-full flex-col bg-background-light dark:bg-background-dark">
-      <header className="sticky top-0 z-50 bg-background-light/90 dark:bg-background-dark/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
-        <div className="flex items-center p-4 md:px-10 lg:px-24 justify-between w-full max-w-7xl mx-auto">
-          <Link href="/" className="flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-900 dark:text-slate-100">
-            <ArrowLeft className="w-6 h-6" />
-          </Link>
-          <h2 className="text-slate-900 dark:text-slate-100 text-lg md:text-xl font-bold leading-tight tracking-[-0.015em] flex-1 text-center">WE FIX CONSOLES</h2>
-          <LangToggle lang={lang} onChange={setLang} />
-        </div>
-      </header>
+      <SiteHeader backHref="/" backLabel={lang === 'es' ? 'Volver' : 'Back'}>
+        <LangToggle lang={lang} onChange={setLang} />
+      </SiteHeader>
 
-      <main className="flex-1 flex flex-col p-4 md:p-10 lg:px-24 pb-32 w-full max-w-7xl mx-auto">
-        <div className="mb-6 md:mb-10 text-center md:text-left">
-          <h1 className="text-slate-900 dark:text-slate-100 text-[32px] md:text-5xl font-extrabold leading-tight tracking-tight">{t.servicesTitle}</h1>
-          <p className="text-slate-500 dark:text-slate-400 mt-2 md:mt-4 text-sm md:text-lg">{t.servicesIntro}</p>
-          {BOOKING_ON && <p className="text-primary font-semibold mt-2 text-sm md:text-base">{t.servicesTapHint}</p>}
+      <main className={cn(container, 'flex-1 flex flex-col pt-8 md:pt-14 pb-36')}>
+        <div className="mb-8 md:mb-12 max-w-2xl">
+          <h1 className="text-text-main dark:text-white text-4xl md:text-6xl font-extrabold leading-[1.05] tracking-tight">{t.servicesTitle}</h1>
+          <p className="text-text-muted dark:text-slate-400 mt-3 md:mt-4 text-base md:text-lg">{t.servicesIntro}</p>
+          {BOOKING_ON && (
+            <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary/10 dark:bg-blue-400/10 text-primary dark:text-blue-300 px-3.5 py-1.5 text-sm font-semibold">
+              <MousePointerClick className="w-4 h-4" />
+              {t.servicesTapHint}
+            </p>
+          )}
         </div>
 
         {serviceCategories.map((category) => {
           const words = localCategory(category, lang);
           return (
-          <section key={category.id} className="mb-8">
-            <h2 className={`text-slate-900 dark:text-slate-100 text-lg md:text-xl font-bold ${words.intro ? 'mb-1 md:mb-2' : 'mb-3 md:mb-4'}`}>{words.title}</h2>
+          <section key={category.id} className="mb-10 md:mb-14">
+            <h2 className={`text-text-main dark:text-white text-xl md:text-2xl font-bold tracking-tight ${words.intro ? 'mb-1 md:mb-2' : 'mb-4 md:mb-5'}`}>{words.title}</h2>
             {words.intro && (
-              <p className="text-slate-500 dark:text-slate-400 text-sm mb-3 md:mb-4">{words.intro}</p>
+              <p className="text-text-muted dark:text-slate-400 text-sm md:text-base mb-4 md:mb-5">{words.intro}</p>
             )}
-            <div className="space-y-3 md:space-y-0 md:grid md:grid-cols-2 xl:grid-cols-3 md:gap-4 lg:gap-6">
+            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3 md:gap-5">
               {category.services.map((service) => {
                 const local = localService(service, lang);
                 return (
@@ -72,14 +72,16 @@ export default function Services() {
           );
         })}
 
-        <div className="p-5 bg-primary/5 rounded-2xl border border-primary/20">
-          <div className="flex gap-3 mb-2">
-            <ShieldCheck className="icon-pop w-6 h-6 text-primary" />
-            <h3 className="text-slate-900 dark:text-slate-100 font-bold">{t.warrantyTitle}</h3>
+        <div className="flex gap-4 p-5 md:p-6 bg-primary/5 dark:bg-primary/10 rounded-2xl border border-primary/20">
+          <span className="icon-pop flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-white border-b-[3px] border-primary-dark">
+            <ShieldCheck className="w-6 h-6" />
+          </span>
+          <div>
+            <h3 className="font-sans text-text-main dark:text-white text-lg font-bold">{t.warrantyTitle}</h3>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              {t.warrantyText}
+            </p>
           </div>
-          <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-            {t.warrantyText}
-          </p>
         </div>
       </main>
 

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Fredoka } from 'next/font/google';
+import { Bricolage_Grotesque, Figtree, Geist_Mono } from 'next/font/google';
 import './globals.css'; // Global styles
 import './motions.css';
 import { GoogleAnalytics } from '@next/third-parties/google';
@@ -12,9 +12,25 @@ import { LeadCapture } from '@/components/booking/LeadCapture';
 // If the app script never boots, the class is removed so nothing stays hidden.
 const MOTION_BOOT = `(function(){try{if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;var d=document.documentElement;d.classList.add('motion');setTimeout(function(){if(!window.__wfcMotion)d.classList.remove('motion')},4000)}catch(e){}})();`;
 
-const fredoka = Fredoka({
+// Heading words. Optical sizing keeps it tight on big titles and open on
+// small card titles. Its numbers are not used: anything with a number is in
+// Figtree (prices, the rating, times, buttons).
+const bricolage = Bricolage_Grotesque({
   subsets: ['latin'],
-  variable: '--font-fredoka',
+  axes: ['opsz'],
+  variable: '--font-bricolage',
+});
+
+// Everything you read, every button, and every number.
+const figtree = Figtree({
+  subsets: ['latin'],
+  variable: '--font-figtree',
+});
+
+// Small labels: turnaround, tags, the booking step count.
+const geistMono = Geist_Mono({
+  subsets: ['latin'],
+  variable: '--font-geist-mono',
 });
 
 export const metadata: Metadata = {
@@ -66,7 +82,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   };
 
   return (
-    <html lang="en" className={fredoka.variable} suppressHydrationWarning>
+    <html lang="en" className={`${bricolage.variable} ${figtree.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: MOTION_BOOT }} />
         <script
@@ -74,9 +90,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="bg-background-light dark:bg-background-dark text-text-main dark:text-white font-display antialiased overflow-x-hidden min-h-[100dvh]" suppressHydrationWarning>
+      <body className="bg-background-light dark:bg-background-dark text-text-main dark:text-white font-sans antialiased overflow-x-hidden min-h-[100dvh]" suppressHydrationWarning>
 
-        <div className="relative flex flex-col min-h-screen w-full bg-white dark:bg-slate-900 overflow-hidden">
+        <div className="relative flex flex-col min-h-screen w-full bg-white dark:bg-slate-900 overflow-clip">
           {children}
         </div>
         <MotionObserver />

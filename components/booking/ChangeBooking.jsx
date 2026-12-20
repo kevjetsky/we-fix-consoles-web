@@ -10,7 +10,7 @@ import Link from "next/link";
 import { ArrowLeft, CalendarClock, Check, Clock, Loader2, MessageSquare } from "lucide-react";
 import { STRINGS, dayText, houstonToday, longDateText, longDayText, monthDayText, windowText } from "@/lib/booking/i18n";
 import { ApiError, BOOKING_API, api, smsLink, track } from "@/lib/booking/api";
-import { primaryButton, secondaryButton } from "@/lib/ui";
+import { primaryButton, secondaryButton, pillButton } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 
 const JOB_MINUTES = 60;
@@ -199,8 +199,8 @@ export default function ChangeBooking() {
       </div>
       {hold && (
         <div className="flex gap-3">
-          <span className="w-16 shrink-0 text-primary font-semibold">{c.newTime}</span>
-          <span className="font-bold text-primary">{when(hold.start, endOf(hold.start))}</span>
+          <span className="w-16 shrink-0 text-primary dark:text-blue-400 font-semibold">{c.newTime}</span>
+          <span className="font-bold text-primary dark:text-blue-400">{when(hold.start, endOf(hold.start))}</span>
         </div>
       )}
       <div className="flex gap-3">
@@ -219,7 +219,7 @@ export default function ChangeBooking() {
 
   const textButton = (
     <a href={textHref} className={cn(secondaryButton, "h-12 text-sm")}>
-      <MessageSquare className="w-4 h-4 text-primary" />
+      <MessageSquare className="w-4 h-4 text-primary dark:text-blue-400" />
       {c.textUs}
     </a>
   );
@@ -277,11 +277,11 @@ export default function ChangeBooking() {
               <ArrowLeft className="w-6 h-6" />
             </Link>
           )}
-          <div className="flex-1 min-w-0 text-base font-bold text-text-main dark:text-white truncate">{c.pageTitle}</div>
+          <div className="flex-1 min-w-0 font-display text-base font-bold tracking-tight text-text-main dark:text-white truncate">{c.pageTitle}</div>
           <button
             type="button"
             onClick={() => setLang(lang === "en" ? "es" : "en")}
-            className="h-9 px-3 rounded-full border border-slate-200 dark:border-slate-700 text-sm font-semibold text-text-main dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
+            className={pillButton}
           >
             {t.langToggle}
           </button>
@@ -291,7 +291,7 @@ export default function ChangeBooking() {
       <main className="flex-1 w-full max-w-xl mx-auto px-4 pt-6 pb-16">
         {state === "loading" && (
           <div className="flex flex-col items-center gap-3 pt-16 text-text-muted dark:text-slate-400">
-            <Loader2 className="w-7 h-7 animate-spin text-primary" />
+            <Loader2 className="w-7 h-7 animate-spin text-primary dark:text-blue-400" />
             <span>{c.loading}</span>
           </div>
         )}
@@ -317,7 +317,7 @@ export default function ChangeBooking() {
           <section className="space-y-4">
             <div>
               <h1 className="text-2xl font-extrabold text-text-main dark:text-white">{t.timeTitle}</h1>
-              <p className="text-sm font-semibold text-primary mt-1">
+              <p className="text-sm font-semibold text-primary dark:text-blue-400 mt-1">
                 {relativeDay(date) ? `${relativeDay(date)} · ` : ""}
                 {longDateText(date, lang)}
               </p>
@@ -340,10 +340,10 @@ export default function ChangeBooking() {
               <div className="space-y-2.5">
                 {slots.map((slot) => (
                   <button key={slot.start} type="button" disabled={Boolean(busy)} onClick={() => pickSlot(slot)} className={`${CHOICE} w-full px-4 py-4 flex items-center gap-3`}>
-                    <Clock className="w-5 h-5 text-primary shrink-0" />
+                    <Clock className="w-5 h-5 text-primary dark:text-blue-400 shrink-0" />
                     <span className="flex-1 font-bold text-text-main dark:text-white">{windowText(slot.start, endOf(slot.start), t)}</span>
                     {busy === slot.start && (
-                      <span className="flex items-center gap-1 text-sm text-primary">
+                      <span className="flex items-center gap-1 text-sm text-primary dark:text-blue-400">
                         <Loader2 className="w-4 h-4 animate-spin" />
                         {t.holding}
                       </span>
@@ -368,7 +368,7 @@ export default function ChangeBooking() {
               {busy === "confirm" && <Loader2 className="w-5 h-5 animate-spin" />}
               {busy === "confirm" ? c.moving : c.confirm}
             </button>
-            <button type="button" onClick={backToTimes} className="block w-full text-center text-primary font-semibold">
+            <button type="button" onClick={backToTimes} className="block w-full text-center text-primary dark:text-blue-400 font-semibold">
               {t.pickAnotherDay}
             </button>
           </section>
@@ -411,7 +411,7 @@ export default function ChangeBooking() {
             </div>
             <p className="text-text-main dark:text-slate-200">{problem === "network" ? t.errors.network : c[problem]}</p>
             {problem === "network" && (
-              <button type="button" onClick={() => load(token)} className="text-primary font-semibold">
+              <button type="button" onClick={() => load(token)} className="text-primary dark:text-blue-400 font-semibold">
                 {t.errors.retry}
               </button>
             )}
