@@ -5,6 +5,7 @@ import type { Lang } from '@/lib/site-lang';
 // business: prices and turnaround from the price list (lib/services.ts), the
 // warranty and guarantee from the site, payment methods from Kpital OS records.
 const en = {
+  christmas: 'Merry Christmas, Houston',
   heroBadge: '100% Mobile — We Come to You',
   heroLine: 'At Your Door.',
   heroText:
@@ -93,6 +94,7 @@ const en = {
 type SiteCopy = typeof en;
 
 const es: SiteCopy = {
+  christmas: 'Feliz Navidad, Houston',
   heroBadge: '100% a domicilio: vamos hasta usted',
   heroLine: 'En su puerta.',
   heroText:

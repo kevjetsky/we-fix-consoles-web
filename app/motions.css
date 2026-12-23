@@ -74,6 +74,23 @@
   animation: yui-jump 0.45s ease-in-out;
 }
 
+/* The Christmas flakes (components/Christmas.tsx): each is as tall as the hero,
+   so moving it by its own height is one whole fall. Without motion they rest
+   where they would have been. */
+.snow-fall {
+  transform: translateY(var(--rest));
+}
+
+@keyframes snow-fall {
+  from { transform: translate(0, -8%); }
+  50% { transform: translate(14px, 46%); }
+  to { transform: translate(0, 100%); }
+}
+
+.motion .snow-fall {
+  animation: snow-fall var(--fall) linear var(--start) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .motion *,
   .motion *::before,

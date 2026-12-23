@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { ArrowRight, CalendarCheck, MessageSquare, ShieldCheck, Truck, Banknote } from 'lucide-react';
+import { ChristmasGreeting, Snow } from '@/components/Christmas';
 import { ServiceCard } from '@/components/ServiceCard';
 import { GoogleReviewButton } from '@/components/GoogleReviewButton';
 import { LangToggle } from '@/components/LangToggle';
@@ -55,11 +56,15 @@ export default function Home() {
       <main className="flex-1 w-full">
         <section className="relative w-full">
           <div aria-hidden="true" className="absolute inset-0 bg-dots dark:[--dots:rgb(51_65_85/0.55)] [mask-image:linear-gradient(to_bottom,black_20%,transparent_95%)]" />
+          <Snow />
           <div className={cn(container, 'relative pt-10 pb-14 md:pt-20 md:pb-24 grid gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-12 lg:items-center')}>
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 dark:bg-blue-400/10 text-primary dark:text-blue-300 px-3.5 py-1.5 text-sm font-semibold">
-                <Truck className="icon-pop-now [--pop-delay:0.15s] w-4 h-4" />
-                {t.heroBadge}
+              <div className="flex flex-wrap gap-2">
+                <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 dark:bg-blue-400/10 text-primary dark:text-blue-300 px-3.5 py-1.5 text-sm font-semibold">
+                  <Truck className="icon-pop-now [--pop-delay:0.15s] w-4 h-4" />
+                  {t.heroBadge}
+                </div>
+                <ChristmasGreeting text={t.christmas} />
               </div>
               <h1 className="mt-6 text-[44px] leading-[0.95] sm:text-6xl lg:text-[64px] xl:text-7xl font-extrabold tracking-tight text-text-main dark:text-white">
                 WE FIX CONSOLES
