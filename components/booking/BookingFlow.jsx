@@ -4,8 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { ArrowLeft, BadgeCheck, CalendarPlus, Check, Clock, Loader2, MapPin, MessageSquare, Phone, ShieldCheck, Star, Wrench, Tag } from "lucide-react";
-import { formatPrice } from "@/lib/services";
-import { usePriceList } from "@/lib/use-price-list";
+import { formatPrice, priceList } from "@/lib/services";
 import { addOnsFor, extraLine, extrasTotal, pickedList } from "@/lib/booking/addOns";
 import { packagesOffered, visitSavings } from "@/lib/booking/packages";
 import { DEVICE_IDS, SERVICES, canBook, repairFor, serviceIcon, serviceName, servicePrice, serviceWords, servicesToPick } from "@/lib/booking/services";
@@ -216,8 +215,6 @@ const withZip = (text, zip) => (!zip || /\b\d{5}(-\d{4})?$/.test(text) ? text : 
 export default function BookingFlow() {
   const [lang, setLang] = useState("en");
   const t = STRINGS[lang];
-  // Every name and price below is read from the list this keeps up to date.
-  usePriceList();
   const [step, setStep] = useState("loading");
   const [notice, setNotice] = useState(null); // { tone, text }
   const [failure, setFailure] = useState(null); // { text, retry? }
@@ -743,6 +740,8 @@ export default function BookingFlow() {
           service: repair,
           console: consoleId,
           addOns: extras,
+          // The visit is saved at the prices on this page, even if Kpital OS changed them today.
+          priceListVersion: priceList.version,
           issue: SERVICES[service]?.describe ? issue.trim() : "",
           notes: form.notes.trim(),
           smsConsent: textsLive && form.smsConsent,

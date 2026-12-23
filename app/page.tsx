@@ -8,8 +8,7 @@ import { LangToggle } from '@/components/LangToggle';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 import { AreasSection, FaqSection, ReviewsSection } from '@/components/SiteSections';
-import { bookingHref, formatPrice, localService } from '@/lib/services';
-import { usePriceList } from '@/lib/use-price-list';
+import { bookingHref, formatPrice, getService, localService } from '@/lib/services';
 import { siteCopy } from '@/lib/site-copy';
 import { useSiteLang } from '@/lib/site-lang';
 import { card, container, panel, primaryButton, secondaryButton, sectionTitle } from '@/lib/ui';
@@ -29,12 +28,14 @@ export default function Home() {
   // The popular repairs, by their id on the price list, with a line of their own.
   // Each opens booking with that service picked (or the price list in builds
   // without booking). One taken off the website leaves this row too.
-  const list = usePriceList();
   const popular = [
     { id: 'hdmi-port', text: t.popularHdmiText },
     { id: 'deep-clean-liquid-metal', text: t.popularLiquidMetalText },
     { id: 'deep-clean', text: t.popularCleanText },
-  ].flatMap(({ id, text }) => list.services.filter((service) => service.id === id).map((service) => ({ service, text })));
+  ].flatMap(({ id, text }) => {
+    const service = getService(id);
+    return service ? [{ service, text }] : [];
+  });
 
   // The three promises, beside the headline on a wide screen, under it on a phone.
   // Keyed by id, not by the words: a language switch must keep the same rows,

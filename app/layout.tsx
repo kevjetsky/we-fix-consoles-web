@@ -4,7 +4,7 @@ import './globals.css'; // Global styles
 import './motions.css';
 import { GoogleAnalytics } from '@next/third-parties/google';
 import { MotionObserver } from '@/components/MotionObserver';
-import { categoriesOf, priceListAtBuild } from '@/lib/services';
+import { serviceCategories } from '@/lib/services';
 import { SERVICE_CITIES } from '@/lib/areas';
 import { LeadCapture } from '@/components/booking/LeadCapture';
 
@@ -71,7 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     telephone: '+1-346-667-4364',
     priceRange: '$$',
     areaServed: SERVICE_CITIES.map((name) => ({ '@type': 'City', name, addressRegion: 'TX', addressCountry: 'US' })),
-    makesOffer: categoriesOf(priceListAtBuild()).flatMap((category) => category.services).map((offer) => ({
+    makesOffer: serviceCategories.flatMap((category) => category.services).map((offer) => ({
       '@type': 'Offer',
       name: offer.title,
       description: offer.description,

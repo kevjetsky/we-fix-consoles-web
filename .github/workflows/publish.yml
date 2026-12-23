@@ -1,10 +1,9 @@
 # Publishes we-fix-consoles.com (Cloudflare Pages project "we-fix-consoles")
 # on every push to main, so a push is all it takes to go live.
 #
-# It also publishes once a day, with the services and prices Kpital OS has at
-# that moment. Visitors always get the list as it is right now; this keeps the
-# pages themselves (what Google reads, and what shows while the list loads)
-# from falling behind.
+# It also publishes once a night, with the services and prices Kpital OS has at
+# that moment. That is the only time they change: a visit never asks for them.
+# To show a change sooner, run this by hand (Actions, "Run workflow").
 #
 # Needs one repository secret: CLOUDFLARE_API_TOKEN, a Cloudflare API token
 # with "Cloudflare Pages: Edit" on the account. Until it is set, this still
@@ -18,12 +17,13 @@ on:
     branches:
       - main
   schedule:
-    - cron: "0 9 * * *" # 3 or 4 AM in Houston
+    - cron: "10 7 * * *" # 1:10 AM in Houston, 2:10 AM in summer
   workflow_dispatch:
 
 permissions:
   contents: read
   deployments: write
+  actions: write # to keep the nightly run on, see the last step
 
 concurrency:
   group: publish-website
@@ -79,3 +79,12 @@ jobs:
       - name: Skipped publishing
         if: env.HAS_CLOUDFLARE_TOKEN != 'true'
         run: echo "::warning::Built OK but not published. Add the CLOUDFLARE_API_TOKEN secret to publish on push."
+
+      # GitHub turns a nightly run off after 60 days without a commit to the
+      # repository, and prices would silently stop changing. Turning it on again
+      # each time starts those days over.
+      - name: Keep the nightly run on
+        if: always()
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/publish.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}

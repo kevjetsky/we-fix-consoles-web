@@ -11,7 +11,6 @@ import { ArrowLeft, CalendarClock, Check, Clock, Loader2, MessageSquare } from "
 import { STRINGS, dayText, houstonToday, longDateText, longDayText, monthDayText, windowText } from "@/lib/booking/i18n";
 import { ApiError, BOOKING_API, api, smsLink, track } from "@/lib/booking/api";
 import { serviceName } from "@/lib/booking/services";
-import { usePriceList } from "@/lib/use-price-list";
 import { primaryButton, secondaryButton, pillButton } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 
@@ -57,7 +56,6 @@ const CHOICE =
 export default function ChangeBooking() {
   const [lang, setLang] = useState("en");
   const t = STRINGS[lang];
-  usePriceList(); // the repair's name, as it is on the price list now
   const c = t.change;
   // loading | view | time | confirm | done | refused | error
   const [state, setState] = useState("loading");

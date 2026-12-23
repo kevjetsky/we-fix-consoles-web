@@ -5,8 +5,7 @@ import { ShieldCheck, Calendar, MousePointerClick } from 'lucide-react';
 import { ServiceCard } from '@/components/ServiceCard';
 import { LangToggle } from '@/components/LangToggle';
 import { SiteHeader } from '@/components/SiteHeader';
-import { bookingHref, categoriesOf, localCategory, localService, formatPrice } from '@/lib/services';
-import { usePriceList } from '@/lib/use-price-list';
+import { bookingHref, localCategory, localService, serviceCategories, formatPrice } from '@/lib/services';
 import { siteCopy } from '@/lib/site-copy';
 import { useSiteLang } from '@/lib/site-lang';
 import { container, primaryButton } from '@/lib/ui';
@@ -23,7 +22,6 @@ function FreeBadge({ label }: { label: string }) {
 export default function Services() {
   const [lang, setLang] = useSiteLang();
   const t = siteCopy(lang);
-  const categories = categoriesOf(usePriceList());
   return (
     <div className="relative flex min-h-screen w-full flex-col bg-background-light dark:bg-background-dark">
       <SiteHeader backHref="/" backLabel={lang === 'es' ? 'Volver' : 'Back'}>
@@ -42,7 +40,7 @@ export default function Services() {
           )}
         </div>
 
-        {categories.map((category) => {
+        {serviceCategories.map((category) => {
           const words = localCategory(category, lang);
           return (
           <section key={category.id} className="mb-10 md:mb-14">

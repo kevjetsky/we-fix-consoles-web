@@ -24,11 +24,12 @@ import {
 import listAtBuild from './price-list.json';
 
 // The price list lives in Kpital OS: a service's name, price, words and place
-// are changed there (Products & Services, "Website"), never here. Pages are
+// are changed there (Products & Services, "Website"), never here. The pages are
 // built with the copy in price-list.json, which every publish refreshes
-// (scripts/refresh-price-list.mjs), and each visit then gets the list as it is
-// right now (lib/use-price-list.ts). This file only adds what is the website's
-// own: the order, the icons, the section titles and where a tap goes.
+// (scripts/refresh-price-list.mjs), once a night on its own. A visit asks for
+// nothing: what was published is what customers see until the next night. This
+// file only adds what is the website's own: the order, the icons, the section
+// titles and where a tap goes.
 
 type ListedService = {
   id: string;
@@ -48,7 +49,7 @@ export type Service = ListedService & { icon: LucideIcon };
 /** An extra of the booking page: its price there, and what it usually costs. */
 type AddOnPrice = { price: number; regularPrice: number };
 
-export type PriceList = { services: Service[]; addOns: Record<string, AddOnPrice> };
+type PriceList = { version: string; services: Service[]; addOns: Record<string, AddOnPrice> };
 
 type Section = {
   id: string;
@@ -103,43 +104,21 @@ const ICONS: Record<string, LucideIcon> = {
 const ORDER = Object.keys(ICONS);
 const place = (service: Service) => (ORDER.includes(service.id) ? ORDER.indexOf(service.id) : ORDER.length);
 
-function build(data: { services: ListedService[]; addOns: Record<string, AddOnPrice> }): PriceList {
-  const services = data.services.map((service) => ({ ...service, icon: ICONS[service.id] ?? Wrench }));
-  return { services: services.sort((a, b) => place(a) - place(b)), addOns: data.addOns };
-}
+/** What the website shows. Its version goes with each booking, so the visit is saved at these prices. */
+export const priceList: PriceList = {
+  version: listAtBuild.version,
+  services: listAtBuild.services.map((service) => ({ ...service, icon: ICONS[service.id] ?? Wrench })).sort((a, b) => place(a) - place(b)),
+  addOns: listAtBuild.addOns,
+};
 
-const builtWith = build(listAtBuild);
-let current = builtWith;
-const listeners = new Set<() => void>();
-
-/** The list now: as the server last sent it, or as it was at build time. */
-export const priceList = () => current;
-export const priceListAtBuild = () => builtWith;
-
-/** Takes the server's answer. Anything that isn't a price list is ignored. */
-export function setPriceList(data: unknown) {
-  const { services, addOns } = (data ?? {}) as Partial<{ services: ListedService[]; addOns: Record<string, AddOnPrice> }>;
-  if (!Array.isArray(services) || services.length === 0) return;
-  current = build({ services, addOns: addOns ?? {} });
-  listeners.forEach((listener) => listener());
-}
-
-export function onPriceListChange(listener: () => void) {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
-
-/** The service with this id, or undefined when it is not on the website now. */
-export const getService = (id: string): Service | undefined => current.services.find((service) => service.id === id);
+/** The service with this id, or undefined when it is not on the website. */
+export const getService = (id: string): Service | undefined => priceList.services.find((service) => service.id === id);
 
 /** The Repair Services page: each section that has something in it. */
-export function categoriesOf(list: PriceList): ServiceCategory[] {
-  return SECTIONS.map((section) => ({ ...section, services: list.services.filter((service) => service.section === section.id) })).filter(
-    (section) => section.services.length > 0
-  );
-}
+export const serviceCategories: ServiceCategory[] = SECTIONS.map((section) => ({
+  ...section,
+  services: priceList.services.filter((service) => service.section === section.id),
+})).filter((section) => section.services.length > 0);
 
 /** "$99.99", or "$45" for whole-dollar prices. */
 export function formatPrice(price: number): string {

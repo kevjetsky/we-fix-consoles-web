@@ -32,15 +32,8 @@ export function MotionObserver() {
       },
       {threshold: 0.5},
     );
-    const watch = () => document.querySelectorAll('.icon-pop:not(.is-in)').forEach(el => observer.observe(el));
-    watch();
-    // A service added in Kpital OS since the last publish joins the page a moment later.
-    const added = new MutationObserver(watch);
-    added.observe(document.body, {childList: true, subtree: true});
-    return () => {
-      added.disconnect();
-      observer.disconnect();
-    };
+    document.querySelectorAll('.icon-pop:not(.is-in)').forEach(el => observer.observe(el));
+    return () => observer.disconnect();
   }, [pathname]);
 
   useEffect(() => {

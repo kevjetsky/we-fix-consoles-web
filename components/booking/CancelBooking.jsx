@@ -10,7 +10,6 @@ import { ArrowLeft, CalendarX2, Check, Loader2, MessageSquare } from "lucide-rea
 import { STRINGS, longDayText, windowText } from "@/lib/booking/i18n";
 import { ApiError, BOOKING_API, api, smsLink, track } from "@/lib/booking/api";
 import { serviceName } from "@/lib/booking/services";
-import { usePriceList } from "@/lib/use-price-list";
 import { primaryButton, secondaryButton, pillButton } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 
@@ -44,7 +43,6 @@ function Row({ label, children, mono = false }) {
 export default function CancelBooking() {
   const [lang, setLang] = useState("en");
   const t = STRINGS[lang];
-  usePriceList(); // the repair's name, as it is on the price list now
   const c = t.cancel;
   // loading | view | done | error
   const [state, setState] = useState("loading");
