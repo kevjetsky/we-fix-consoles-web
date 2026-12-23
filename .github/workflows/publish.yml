@@ -1,6 +1,11 @@
 # Publishes we-fix-consoles.com (Cloudflare Pages project "we-fix-consoles")
 # on every push to main, so a push is all it takes to go live.
 #
+# It also publishes once a day, with the services and prices Kpital OS has at
+# that moment. Visitors always get the list as it is right now; this keeps the
+# pages themselves (what Google reads, and what shows while the list loads)
+# from falling behind.
+#
 # Needs one repository secret: CLOUDFLARE_API_TOKEN, a Cloudflare API token
 # with "Cloudflare Pages: Edit" on the account. Until it is set, this still
 # builds the site (so a broken build shows up as a red check) and skips the
@@ -12,6 +17,8 @@ on:
   push:
     branches:
       - main
+  schedule:
+    - cron: "0 9 * * *" # 3 or 4 AM in Houston
   workflow_dispatch:
 
 permissions:

@@ -1,0 +1,234 @@
+{
+  "services": [
+    {
+      "id": "bios",
+      "section": "board-power",
+      "title": "BIOS Repair",
+      "titleEs": "Reparación de BIOS",
+      "description": "For consoles that beep 3 times and shut off",
+      "descriptionEs": "Para consolas que pitan 3 veces y se apagan",
+      "price": 149.99,
+      "turnaround": "1-2 Days",
+      "highlight": true
+    },
+    {
+      "id": "stick-caps",
+      "section": "parts",
+      "title": "Controller Stick Caps",
+      "titleEs": "Gomas para joysticks",
+      "description": "Fresh replacement thumbstick caps",
+      "descriptionEs": "Gomas de repuesto para los joysticks",
+      "price": 10,
+      "turnaround": "In Stock",
+      "highlight": false
+    },
+    {
+      "id": "disc-drive",
+      "section": "board-power",
+      "title": "Disc Drive Replacement",
+      "titleEs": "Cambio de lector de discos",
+      "description": "For drives that won't read, load, or eject discs",
+      "descriptionEs": "Para lectores que no leen, no cargan o no expulsan discos",
+      "price": 129.99,
+      "turnaround": "Same Day",
+      "highlight": false
+    },
+    {
+      "id": "ethernet-port",
+      "section": "port-repairs",
+      "title": "Ethernet Port Repair",
+      "titleEs": "Reparación de puerto Ethernet",
+      "description": "Restores a dead or loose wired connection",
+      "descriptionEs": "Recupera una conexión por cable muerta o floja",
+      "price": 99.99,
+      "turnaround": "Same Day",
+      "highlight": false
+    },
+    {
+      "id": "fan-connector",
+      "section": "board-power",
+      "title": "Fan Connector Repair",
+      "titleEs": "Reparación del conector del ventilador",
+      "description": "Rebuilds a broken or burnt fan connector on the board",
+      "descriptionEs": "Reconstruimos en la placa un conector roto o quemado",
+      "price": 99.99,
+      "turnaround": "Same Day",
+      "highlight": false
+    },
+    {
+      "id": "fan",
+      "section": "board-power",
+      "title": "Fan Replacement",
+      "titleEs": "Cambio de ventilador",
+      "description": "New cooling fan for a noisy or dead fan",
+      "descriptionEs": "Ventilador nuevo para uno ruidoso o que no funciona",
+      "price": 79.99,
+      "turnaround": "Same Day",
+      "highlight": false
+    },
+    {
+      "id": "diagnostic",
+      "section": "diagnostics",
+      "title": "Free Diagnostic",
+      "titleEs": "Diagnóstico gratis",
+      "description": "We find the problem before any work begins",
+      "descriptionEs": "Encontramos la falla antes de empezar cualquier trabajo",
+      "price": 0,
+      "turnaround": "Same Day",
+      "highlight": false
+    },
+    {
+      "id": "deep-clean",
+      "section": "cleaning-thermal",
+      "title": "Full Deep Clean",
+      "titleEs": "Limpieza profunda completa",
+      "description": "Complete teardown and internal cleaning",
+      "descriptionEs": "Se desarma por completo y se limpia por dentro",
+      "price": 79.99,
+      "turnaround": "Same Day",
+      "highlight": false
+    },
+    {
+      "id": "deep-clean-liquid-metal",
+      "section": "cleaning-thermal",
+      "title": "Full Deep Clean + Liquid Metal",
+      "titleEs": "Limpieza profunda completa + metal líquido",
+      "description": "PS5 — full teardown and cleaning plus fresh liquid metal",
+      "descriptionEs": "PS5: se desarma, se limpia y lleva metal líquido nuevo",
+      "price": 99.99,
+      "turnaround": "Same Day",
+      "highlight": true
+    },
+    {
+      "id": "hdmi-deep-clean-liquid-metal",
+      "section": "bundles",
+      "title": "HDMI + Full Deep Clean + Liquid Metal",
+      "titleEs": "HDMI + limpieza profunda + metal líquido",
+      "description": "PS5 — new HDMI port, full teardown and cleaning, and fresh liquid metal",
+      "descriptionEs": "PS5: puerto HDMI nuevo, limpieza completa y metal líquido nuevo",
+      "price": 179.99,
+      "turnaround": "Same Day",
+      "highlight": true
+    },
+    {
+      "id": "hdmi-cable",
+      "section": "parts",
+      "title": "HDMI Cable",
+      "titleEs": "Cable HDMI",
+      "description": "High-speed 4K HDMI cable",
+      "descriptionEs": "Cable HDMI 4K de alta velocidad",
+      "price": 10,
+      "turnaround": "In Stock",
+      "highlight": false
+    },
+    {
+      "id": "hdmi-port",
+      "section": "port-repairs",
+      "title": "HDMI Port Repair",
+      "titleEs": "Reparación de puerto HDMI",
+      "description": "Fixes \"No Signal,\" a black screen, or a loose port",
+      "descriptionEs": "Arregla \"Sin señal\", la pantalla negra o un puerto flojo",
+      "price": 99.99,
+      "turnaround": "Same Day",
+      "highlight": false
+    },
+    {
+      "id": "hdmi-port-advanced",
+      "section": "port-repairs",
+      "title": "HDMI Port Repair (Advanced)",
+      "titleEs": "Reparación de puerto HDMI (avanzada)",
+      "description": "For damaged traces or pads under the port",
+      "descriptionEs": "Para pistas o pads dañados debajo del puerto",
+      "price": 129.99,
+      "turnaround": "1-2 Days",
+      "highlight": true
+    },
+    {
+      "id": "hdmi-liquid-metal",
+      "section": "bundles",
+      "title": "HDMI Port Repair + Liquid Metal",
+      "titleEs": "Puerto HDMI + metal líquido",
+      "description": "PS5 — new HDMI port and fresh liquid metal",
+      "descriptionEs": "PS5: puerto HDMI nuevo y metal líquido nuevo",
+      "price": 129.99,
+      "turnaround": "Same Day",
+      "highlight": true
+    },
+    {
+      "id": "lan-cable",
+      "section": "parts",
+      "title": "LAN Cable",
+      "titleEs": "Cable de red (LAN)",
+      "description": "Ethernet cable for a stable wired connection",
+      "descriptionEs": "Cable Ethernet para una conexión estable",
+      "price": 10,
+      "turnaround": "In Stock",
+      "highlight": false
+    },
+    {
+      "id": "liquid-metal",
+      "section": "extras",
+      "title": "Liquid Metal",
+      "titleEs": "Metal líquido",
+      "description": "",
+      "descriptionEs": "",
+      "price": 30,
+      "turnaround": "Same Day",
+      "highlight": false
+    },
+    {
+      "id": "power-supply",
+      "section": "board-power",
+      "title": "Power Supply Replacement",
+      "titleEs": "Cambio de fuente de poder",
+      "description": "New power supply for consoles that won't turn on",
+      "descriptionEs": "Fuente nueva para consolas que no prenden",
+      "price": 139.99,
+      "turnaround": "Same Day",
+      "highlight": false
+    },
+    {
+      "id": "software-repair",
+      "section": "board-power",
+      "title": "Software Repair",
+      "titleEs": "Reparación de software",
+      "description": "For error codes, failed updates, or a console that won't start up right",
+      "descriptionEs": "Para códigos de error, actualizaciones fallidas o consolas que no inician bien",
+      "price": 79.99,
+      "turnaround": "Same Day",
+      "highlight": false
+    },
+    {
+      "id": "stick-drift",
+      "section": "controller",
+      "title": "Stick Drift Repair",
+      "titleEs": "Reparación de stick drift",
+      "description": "TMR magnetic sticks installed, built to resist drift",
+      "descriptionEs": "Si el control se mueve solo: joysticks magnéticos TMR, hechos para no desviarse",
+      "price": 45,
+      "turnaround": "Same Day",
+      "highlight": true
+    },
+    {
+      "id": "usb-port",
+      "section": "port-repairs",
+      "title": "USB Port Repair",
+      "titleEs": "Reparación de puerto USB",
+      "description": "Fixes ports that won't charge or connect",
+      "descriptionEs": "Para puertos que no cargan o no conectan",
+      "price": 99.99,
+      "turnaround": "Same Day",
+      "highlight": false
+    }
+  ],
+  "addOns": {
+    "liquid_metal": {
+      "price": 30,
+      "regularPrice": 99.99
+    },
+    "controller_drift": {
+      "price": 40,
+      "regularPrice": 45
+    }
+  }
+}

@@ -5,7 +5,7 @@
 // is never pushed: the one picked is the customer's own choice.
 import { Check, Tag } from "lucide-react";
 import { formatPrice } from "@/lib/services";
-import { PACKAGES, packageSaving } from "@/lib/booking/packages";
+import { packageSaving, packages } from "@/lib/booking/packages";
 import { savings } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 
@@ -67,14 +67,14 @@ function PackageCard({ t, item, selected, onPick }) {
   );
 }
 
-// picked: the package booked now (one of PACKAGES' ids).
+// picked: the package booked now (one of the packages' ids).
 export default function PackagePicker({ t, picked, onPick }) {
   return (
     <div>
       <h2 className="text-lg font-bold text-text-main dark:text-white">{t.packages.title}</h2>
       <p className="text-sm text-text-muted dark:text-slate-400 mt-0.5 mb-5">{t.packages.sub}</p>
       <div role="radiogroup" aria-label={t.packages.title} className="space-y-5">
-        {PACKAGES.map((item) => (
+        {packages().map((item) => (
           <PackageCard key={item.id} t={t} item={item} selected={picked === item.id} onPick={onPick} />
         ))}
       </div>

@@ -10,6 +10,8 @@ import Link from "next/link";
 import { ArrowLeft, CalendarClock, Check, Clock, Loader2, MessageSquare } from "lucide-react";
 import { STRINGS, dayText, houstonToday, longDateText, longDayText, monthDayText, windowText } from "@/lib/booking/i18n";
 import { ApiError, BOOKING_API, api, smsLink, track } from "@/lib/booking/api";
+import { serviceName } from "@/lib/booking/services";
+import { usePriceList } from "@/lib/use-price-list";
 import { primaryButton, secondaryButton, pillButton } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 
@@ -55,6 +57,7 @@ const CHOICE =
 export default function ChangeBooking() {
   const [lang, setLang] = useState("en");
   const t = STRINGS[lang];
+  usePriceList(); // the repair's name, as it is on the price list now
   const c = t.change;
   // loading | view | time | confirm | done | refused | error
   const [state, setState] = useState("loading");
@@ -187,7 +190,7 @@ export default function ChangeBooking() {
 
   const today = houstonToday();
   const relativeDay = (d) => (d === today ? t.today : d === addDays(today, 1) ? t.tomorrow : "");
-  const serviceName = booking ? t.services[booking.service]?.name || booking.serviceLabel : "";
+  const repair = booking ? serviceName(t, lang, booking.service) || booking.serviceLabel : "";
   const textHref = smsLink(booking ? t.textBody(booking.bookingId) : t.textBodyBook);
 
   const when = (start, end) => `${longDayText(start, lang)}, ${windowText(start, end, t)}`;
@@ -210,7 +213,7 @@ export default function ChangeBooking() {
       <div className="flex gap-3">
         <span className="w-16 shrink-0 text-text-muted dark:text-slate-400">{t.what}</span>
         <span className="font-semibold text-text-main dark:text-white">
-          {serviceName}
+          {repair}
           {booking.device ? ` · ${booking.device}` : ""}
         </span>
       </div>

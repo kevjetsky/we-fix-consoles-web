@@ -2,8 +2,8 @@ import type { Lang } from '@/lib/site-lang';
 
 // Words for the home and services pages, in English and Spanish. The booking
 // page has its own (lib/booking/i18n.js). Every FAQ answer is a fact of the
-// business: prices and turnaround from lib/services.ts, the warranty and
-// guarantee from the site, payment methods from Kpital OS records.
+// business: prices and turnaround from the price list (lib/services.ts), the
+// warranty and guarantee from the site, payment methods from Kpital OS records.
 const en = {
   heroBadge: '100% Mobile — We Come to You',
   heroLine: 'At Your Door.',
@@ -21,11 +21,8 @@ const en = {
   trustNoFeeText: "If we can't fix your console, you don't pay a single cent. It's our promise to you.",
   popular: 'Popular Repairs',
   viewAll: 'View all',
-  popularHdmi: 'HDMI Port Replacement',
   popularHdmiText: 'Fix "No Signal" or Black Screen',
-  popularLiquidMetal: 'Deep Clean + Liquid Metal',
   popularLiquidMetalText: 'PS5 — fix overheating and loud fan noise',
-  popularClean: 'Full Deep Clean',
   popularCleanText: 'Complete internal teardown and cleaning',
   reviewsTitle: 'What customers say',
   reviewsSummary: (stars: number, count: number) => `${stars} stars from ${count} Google reviews`,
@@ -112,11 +109,8 @@ const es: SiteCopy = {
   trustNoFeeText: 'Si no podemos reparar su consola, no paga ni un centavo. Es nuestra promesa.',
   popular: 'Reparaciones populares',
   viewAll: 'Ver todo',
-  popularHdmi: 'Cambio de puerto HDMI',
   popularHdmiText: 'Arregla "Sin señal" o la pantalla negra',
-  popularLiquidMetal: 'Limpieza profunda + metal líquido',
   popularLiquidMetalText: 'PS5: acaba con el calor y el ruido del ventilador',
-  popularClean: 'Limpieza profunda completa',
   popularCleanText: 'Se desarma por completo y se limpia por dentro',
   reviewsTitle: 'Lo que dicen nuestros clientes',
   reviewsSummary: (stars: number, count: number) => `${stars} estrellas en ${count} reseñas de Google`,

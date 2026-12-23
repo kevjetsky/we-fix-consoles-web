@@ -4,7 +4,7 @@
 // at a lower price than booking them on their own (lib/booking/addOns.js).
 import { Check, Minus, Plus, Tag } from "lucide-react";
 import { formatPrice } from "@/lib/services";
-import { ADD_ONS, extrasSavings, extrasTotal, pickedList } from "@/lib/booking/addOns";
+import { extrasSavings, extrasTotal, getAddOn, pickedList } from "@/lib/booking/addOns";
 import { iconTile, savings } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 
@@ -29,7 +29,7 @@ function Stepper({ t, qty, max, onChange }) {
 }
 
 function ExtraCard({ t, id, qty, onChange }) {
-  const addOn = ADD_ONS[id];
+  const addOn = getAddOn(id);
   const Icon = addOn.icon;
   const added = qty > 0;
   const words = t.extras.items[id];

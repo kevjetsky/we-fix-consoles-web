@@ -1,14 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, CalendarCheck, MessageSquare, ShieldCheck, Truck, Banknote, Cable, Droplets, Sparkles } from 'lucide-react';
+import { ArrowRight, CalendarCheck, MessageSquare, ShieldCheck, Truck, Banknote } from 'lucide-react';
 import { ServiceCard } from '@/components/ServiceCard';
 import { GoogleReviewButton } from '@/components/GoogleReviewButton';
 import { LangToggle } from '@/components/LangToggle';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 import { AreasSection, FaqSection, ReviewsSection } from '@/components/SiteSections';
-import { bookingHref, getService, formatPrice } from '@/lib/services';
+import { bookingHref, formatPrice, localService } from '@/lib/services';
+import { usePriceList } from '@/lib/use-price-list';
 import { siteCopy } from '@/lib/site-copy';
 import { useSiteLang } from '@/lib/site-lang';
 import { card, container, panel, primaryButton, secondaryButton, sectionTitle } from '@/lib/ui';
@@ -25,10 +26,15 @@ const ctaButton =
 export default function Home() {
   const [lang, setLang] = useSiteLang();
   const t = siteCopy(lang);
-  // A popular repair opens booking with that service picked (or the price list
-  // in builds without booking).
-  const repairHref = (id: string) => (BOOKING_ON ? bookingHref(getService(id), lang) ?? '/services' : '/services');
-  const sameDay = lang === 'es' ? 'Mismo día' : 'Same Day';
+  // The popular repairs, by their id on the price list, with a line of their own.
+  // Each opens booking with that service picked (or the price list in builds
+  // without booking). One taken off the website leaves this row too.
+  const list = usePriceList();
+  const popular = [
+    { id: 'hdmi-port', text: t.popularHdmiText },
+    { id: 'deep-clean-liquid-metal', text: t.popularLiquidMetalText },
+    { id: 'deep-clean', text: t.popularCleanText },
+  ].flatMap(({ id, text }) => list.services.filter((service) => service.id === id).map((service) => ({ service, text })));
 
   // The three promises, beside the headline on a wide screen, under it on a phone.
   // Keyed by id, not by the words: a language switch must keep the same rows,
@@ -114,41 +120,23 @@ export default function Home() {
             </Link>
           </div>
           <div className="grid gap-3 md:grid-cols-3 md:gap-5">
-            <ServiceCard
-              href={repairHref('hdmi-port')}
-              icon={Cable}
-              title={t.popularHdmi}
-              description={t.popularHdmiText}
-              price={formatPrice(getService('hdmi-port').price)}
-              turnaround={sameDay}
-              taxLabel={t.tax}
-              titleTruncate={false}
-              descriptionTruncate
-            />
-
-            <ServiceCard
-              href={repairHref('deep-clean-liquid-metal')}
-              icon={Droplets}
-              title={t.popularLiquidMetal}
-              description={t.popularLiquidMetalText}
-              price={formatPrice(getService('deep-clean-liquid-metal').price)}
-              turnaround={sameDay}
-              taxLabel={t.tax}
-              titleTruncate={false}
-              descriptionTruncate
-            />
-
-            <ServiceCard
-              href={repairHref('deep-clean')}
-              icon={Sparkles}
-              title={t.popularClean}
-              description={t.popularCleanText}
-              price={formatPrice(getService('deep-clean').price)}
-              turnaround={sameDay}
-              taxLabel={t.tax}
-              titleTruncate={false}
-              descriptionTruncate
-            />
+            {popular.map(({ service, text }) => {
+              const words = localService(service, lang);
+              return (
+                <ServiceCard
+                  key={service.id}
+                  href={(BOOKING_ON && bookingHref(service, lang)) || '/services'}
+                  icon={service.icon}
+                  title={words.title}
+                  description={text}
+                  price={formatPrice(service.price)}
+                  turnaround={words.turnaround}
+                  taxLabel={t.tax}
+                  titleTruncate={false}
+                  descriptionTruncate
+                />
+              );
+            })}
           </div>
         </section>
 

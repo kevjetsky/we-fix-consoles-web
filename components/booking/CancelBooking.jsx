@@ -9,6 +9,8 @@ import Link from "next/link";
 import { ArrowLeft, CalendarX2, Check, Loader2, MessageSquare } from "lucide-react";
 import { STRINGS, longDayText, windowText } from "@/lib/booking/i18n";
 import { ApiError, BOOKING_API, api, smsLink, track } from "@/lib/booking/api";
+import { serviceName } from "@/lib/booking/services";
+import { usePriceList } from "@/lib/use-price-list";
 import { primaryButton, secondaryButton, pillButton } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 
@@ -42,6 +44,7 @@ function Row({ label, children, mono = false }) {
 export default function CancelBooking() {
   const [lang, setLang] = useState("en");
   const t = STRINGS[lang];
+  usePriceList(); // the repair's name, as it is on the price list now
   const c = t.cancel;
   // loading | view | done | error
   const [state, setState] = useState("loading");
@@ -115,7 +118,7 @@ export default function CancelBooking() {
     }
   }
 
-  const serviceName = booking ? t.services[booking.service]?.name || booking.serviceLabel : "";
+  const repair = booking ? serviceName(t, lang, booking.service) || booking.serviceLabel : "";
   const textHref = smsLink(booking ? t.textBody(booking.bookingId) : t.textBodyBook);
 
   const summary = booking && (
@@ -125,7 +128,7 @@ export default function CancelBooking() {
       </Row>
       <Row label={t.where}>{booking.address}</Row>
       <Row label={t.what}>
-        {serviceName}
+        {repair}
         {booking.device ? ` · ${booking.device}` : ""}
       </Row>
       <Row label={t.bookingId} mono>

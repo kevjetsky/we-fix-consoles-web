@@ -3,10 +3,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { ArrowLeft, BadgeCheck, CalendarPlus, Check, Clock, HelpCircle, Loader2, MapPin, MessageSquare, Phone, ShieldCheck, Star, Wrench, Tag } from "lucide-react";
-import { formatPrice, getService } from "@/lib/services";
+import { ArrowLeft, BadgeCheck, CalendarPlus, Check, Clock, Loader2, MapPin, MessageSquare, Phone, ShieldCheck, Star, Wrench, Tag } from "lucide-react";
+import { formatPrice } from "@/lib/services";
+import { usePriceList } from "@/lib/use-price-list";
 import { addOnsFor, extraLine, extrasTotal, pickedList } from "@/lib/booking/addOns";
 import { packagesOffered, visitSavings } from "@/lib/booking/packages";
+import { DEVICE_IDS, SERVICES, canBook, repairFor, serviceIcon, serviceName, servicePrice, serviceWords, servicesToPick } from "@/lib/booking/services";
 import PackagePicker from "./PackagePicker";
 import { card, iconTile, panel, primaryButton, secondaryButton, tile, tileSelected, pillButton, savings } from "@/lib/ui";
 import { cn } from "@/lib/utils";
@@ -40,51 +42,11 @@ const ServiceAreaMap = dynamic(() => import("./ServiceAreaMap"), {
 // "extras" (While we're there) shows only when the repair has extras to offer.
 const ALL_STEPS = ["address", "service", "extras", "day", "time", "details", "confirm"];
 const STEPS_WITHOUT_EXTRAS = ALL_STEPS.filter((step) => step !== "extras");
-// Each bookable service: its entry in the site's price list (lib/services) and
-// which devices it is for. Stick drift is controllers only. Liquid metal is PS5
-// only, but any console can overheat: on another console those two problems are
-// booked as the repair without liquid metal (`withoutLiquidMetal`, see repairFor).
-// The list shows them in this order (see the labels in lib/booking/i18n.js).
-const SERVICES = {
-  hdmi: { priceId: "hdmi-port", devices: "console" },
-  deep_clean_liquid_metal: { priceId: "deep-clean-liquid-metal", devices: "console", withoutLiquidMetal: "deep_clean" },
-  hdmi_liquid_metal: { priceId: "hdmi-liquid-metal", devices: "console", withoutLiquidMetal: "hdmi" },
-  deep_clean: { priceId: "deep-clean", devices: "console" },
-  stick_drift: { priceId: "stick-drift", devices: "controller" },
-  fan_connector: { priceId: "fan-connector", devices: "console" },
-  other: { priceId: null, devices: "console", describe: true },
-  // Picked from the HDMI packages on a PS5 (PackagePicker), not from the list.
-  hdmi_deep_clean_liquid_metal: { priceId: "hdmi-deep-clean-liquid-metal", devices: "ps5", packageOnly: true },
-};
-const SERVICE_IDS = Object.keys(SERVICES).filter((id) => !SERVICES[id].packageOnly);
-const DEVICE_IDS = {
-  console: ["ps5", "ps5_slim", "ps5_pro", "xbox_series_x", "xbox_series_s", "ps4", "xbox_one", "other"],
-  ps5: ["ps5", "ps5_slim", "ps5_pro"],
-  controller: ["dualsense", "dualshock4", "xbox_controller", "other_controller"],
-};
 const JOB_MINUTES = 60;
 // How long after the address list opens (or changes) a tap on it is ignored.
 const SUGGESTION_TAP_GRACE_MS = 600;
 const IS_BETA = process.env.NEXT_PUBLIC_BOOKING_BETA === "1";
 
-function priceEntry(id) {
-  const priceId = SERVICES[id]?.priceId;
-  if (!priceId) return null;
-  try {
-    return getService(priceId);
-  } catch {
-    return null;
-  }
-}
-
-// The repair that is booked for the problem picked on this console.
-function repairFor(service, consoleId) {
-  const without = SERVICES[service]?.withoutLiquidMetal;
-  return without && consoleId && !DEVICE_IDS.ps5.includes(consoleId) ? without : service;
-}
-
-const servicePrice = (id) => (SERVICES[id]?.describe ? 0 : priceEntry(id)?.price ?? null);
-const serviceIcon = (id) => priceEntry(id)?.icon || HelpCircle;
 const deviceLabel = (t, id) => t.consoles[id] || t.controllers[id] || "";
 
 const endOf = (startIso) => new Date(new Date(startIso).getTime() + JOB_MINUTES * 60000).toISOString();
@@ -192,8 +154,8 @@ const inputClass =
 // "from $99.99", or "Free diagnostic" for Other.
 function priceText(t, service) {
   if (!service) return "";
-  if (SERVICES[service]?.describe) return t.freeDiagnostic;
   const price = servicePrice(service);
+  if (SERVICES[service]?.describe && !price) return t.freeDiagnostic;
   return price ? t.priceFrom(formatPrice(price)) : "";
 }
 
@@ -202,15 +164,15 @@ function priceText(t, service) {
 function totalText(t, service, extras) {
   const added = extrasTotal(extras || []);
   if (!service || added === 0) return priceText(t, service);
-  if (SERVICES[service]?.describe) return `${t.freeDiagnostic} + ${t.plusTax(formatPrice(added))}`;
   const price = servicePrice(service);
+  if (SERVICES[service]?.describe && !price) return `${t.freeDiagnostic} + ${t.plusTax(formatPrice(added))}`;
   return price ? t.priceFrom(t.plusTax(formatPrice(Math.round((price + added) * 100) / 100))) : "";
 }
 
 const extrasText = (t, extras) => (extras || []).map((item) => extraLine(t, item)).join("\n");
 
 function SummaryCard({ t, lang, area, service, consoleId, issue, start, extras, onEdit }) {
-  const what = service ? `${t.services[service].name} · ${deviceLabel(t, consoleId)}${SERVICES[service]?.describe && issue.trim() ? `\n"${issue.trim()}"` : ""}` : "";
+  const what = service ? `${serviceName(t, lang, service)} · ${deviceLabel(t, consoleId)}${SERVICES[service]?.describe && issue.trim() ? `\n"${issue.trim()}"` : ""}` : "";
   const price = totalText(t, service, extras);
   const rows = [
     start && [t.when, `${longDayText(start, lang)}, ${windowText(start, endOf(start), t)}`, "time"],
@@ -245,11 +207,17 @@ function SummaryCard({ t, lang, area, service, consoleId, issue, start, extras, 
   );
 }
 
+// The street typed after a ZIP code we already know, with that ZIP code added
+// when the customer didn't type one again.
+const withZip = (text, zip) => (!zip || /\b\d{5}(-\d{4})?$/.test(text) ? text : `${text.replace(/[\s,]+(tx|texas)?$/i, "")}, TX ${zip}`);
+
 // ── the flow ──
 
 export default function BookingFlow() {
   const [lang, setLang] = useState("en");
   const t = STRINGS[lang];
+  // Every name and price below is read from the list this keeps up to date.
+  usePriceList();
   const [step, setStep] = useState("loading");
   const [notice, setNotice] = useState(null); // { tone, text }
   const [failure, setFailure] = useState(null); // { text, retry? }
@@ -259,6 +227,8 @@ export default function BookingFlow() {
   const [suggestions, setSuggestions] = useState({ exact: null, streets: [] });
   const [suggestOpen, setSuggestOpen] = useState(false);
   const [activeOption, setActiveOption] = useState(-1);
+  // A ZIP code we serve, typed on its own: only the street is still missing.
+  const [knownZip, setKnownZip] = useState("");
   const [area, setArea] = useState(null);
   // { zip, city, near } of an address we don't serve, for the "not in this area"
   // screen (near: roughly where it is, for the pin on the map).
@@ -268,7 +238,9 @@ export default function BookingFlow() {
   // Automatic texts are switched on (until then the "text me" box is hidden,
   // so nobody is promised a text that never comes).
   const [textsLive, setTextsLive] = useState(false);
-  const [service, setService] = useState("");
+  const [problem, setService] = useState("");
+  // Nothing is picked if that service was just taken off the website.
+  const service = canBook(problem) ? problem : "";
   const [consoleId, setConsoleId] = useState("");
   const [issue, setIssue] = useState("");
   // The HDMI package picked on a PS5 ("" until one is tapped: the problem's own repair).
@@ -468,11 +440,12 @@ export default function BookingFlow() {
   }, [hold, holdLeftMs, step, t, go, loadSlots, date]);
 
   async function submitAddress(choice) {
-    const text = (choice?.text || addressText).trim();
-    if (text.length < 5) {
+    const typed = (choice?.text || addressText).trim();
+    if (typed.length < 5) {
       setNotice({ tone: "error", text: t.addressHint });
       return;
     }
+    const text = choice ? typed : withZip(typed, knownZip);
     setBusy(true);
     setNotice(null);
     setFailure(null);
@@ -487,6 +460,7 @@ export default function BookingFlow() {
       placesSession.current = "";
       const answer = await api.checkArea({ address: text, turnstileToken: token, utm: readLead(), ...picked });
       if (answer.inside) {
+        setKnownZip("");
         setArea({ areaToken: answer.areaToken, address: answer.address });
         track("area_inside");
         go("service");
@@ -494,6 +468,9 @@ export default function BookingFlow() {
           preselected.current = false;
           setTimeout(() => deviceRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 300);
         }
+      } else if (answer.zipServed) {
+        track("area_zip_only", { zip: answer.zip });
+        askForStreet(answer.zip, answer.city);
       } else if (answer.reason === "address_not_found") {
         track("area_not_found");
         setNotice({ tone: "error", text: t.addressNotFound });
@@ -508,6 +485,14 @@ export default function BookingFlow() {
     } finally {
       setBusy(false);
     }
+  }
+
+  // They typed a ZIP code we serve: say yes, and ask for the street in an empty box.
+  function askForStreet(zip, city) {
+    setKnownZip(zip);
+    setAddressText("");
+    setNotice({ tone: "info", text: t.zipServed(zip, city) });
+    requestAnimationFrame(() => addressInput.current?.focus());
   }
 
   // Address suggestions as the customer types, through the booking API: real
@@ -588,7 +573,9 @@ export default function BookingFlow() {
       submitAddress({ text: street.label, placeId: street.placeId });
       return;
     }
-    // A street with no house number cannot be placed: ask for the number.
+    // A street with no house number cannot be placed: ask for the number. Its
+    // own town is in the text now, so a ZIP code typed earlier no longer applies.
+    setKnownZip("");
     suggestRound.current += 1;
     setSuggestions({ exact: null, streets: [] });
     setNotice({ tone: "warn", text: t.addNumber });
@@ -602,6 +589,7 @@ export default function BookingFlow() {
   function tryAnotherAddress() {
     pickedText.current = "";
     setAddressText("");
+    setKnownZip("");
     suggestRound.current += 1;
     setSuggestions({ exact: null, streets: [] });
     setNotice(null);
@@ -629,10 +617,10 @@ export default function BookingFlow() {
   // What is booked: the problem picked, adjusted for the console (no liquid metal
   // off a PS5), or the HDMI package picked on a PS5.
   const consoleRepair = repairFor(service, consoleId);
-  const repair = pkg && packagesOffered(service, consoleId) ? pkg : consoleRepair;
+  const repair = canBook(pkg) && packagesOffered(service, consoleId) ? pkg : consoleRepair;
   // The extras offered with that repair, and the ones picked.
-  const offered = useMemo(() => (repair && consoleId ? addOnsFor(repair, consoleId) : []), [repair, consoleId]);
-  const extras = useMemo(() => pickedList(picked, offered), [picked, offered]);
+  const offered = repair && consoleId ? addOnsFor(repair, consoleId) : [];
+  const extras = pickedList(picked, offered);
   // Counted as soon as the problem is picked (before the device), so the step
   // count does not jump: until then, the extras step is assumed.
   const STEPS = !service || addOnsFor(repair, consoleId).length > 0 ? ALL_STEPS : STEPS_WITHOUT_EXTRAS;
@@ -827,9 +815,9 @@ export default function BookingFlow() {
     ? {
         start: result.start,
         end: result.end,
-        title: `We-Fix-Consoles: ${t.services[repair]?.name || result.service}`,
+        title: `We-Fix-Consoles: ${serviceName(t, lang, repair) || result.service}`,
         address: result.address,
-        details: `${deviceLabel(t, consoleId) || result.console} - ${t.services[repair]?.name || result.service}. ${t.questions} ${BUSINESS_PHONE_PRETTY}. ${t.bookingId} ${result.bookingId}`,
+        details: `${deviceLabel(t, consoleId) || result.console} - ${serviceName(t, lang, repair) || result.service}. ${t.questions} ${BUSINESS_PHONE_PRETTY}. ${t.bookingId} ${result.bookingId}`,
         uid: result.bookingId,
       }
     : null;
@@ -942,7 +930,7 @@ export default function BookingFlow() {
                     aria-autocomplete="list"
                     aria-activedescendant={activeOption >= 0 ? `address-option-${activeOption}` : undefined}
                     onKeyDown={onAddressKey}
-                    placeholder={t.addressPlaceholder}
+                    placeholder={knownZip ? t.streetPlaceholder : t.addressPlaceholder}
                     value={addressText}
                     maxLength={200}
                     onChange={(event) => {
@@ -1047,7 +1035,8 @@ export default function BookingFlow() {
               <p className="text-sm text-text-muted dark:text-slate-400 mt-1 mb-4">{t.serviceHint}</p>
               {/* Every row is as tall as the tallest card, so all cards are one size. */}
               <div className="grid auto-rows-fr gap-2.5">
-                {SERVICE_IDS.map((id) => {
+                {servicesToPick().map((id) => {
+                  const words = serviceWords(t, lang, id);
                   const Icon = serviceIcon(id);
                   const price = servicePrice(id);
                   return (
@@ -1056,8 +1045,8 @@ export default function BookingFlow() {
                         <Icon className="w-6 h-6" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className="font-bold text-text-main dark:text-white">{t.services[id].label}</div>
-                        <div className="text-sm text-text-muted dark:text-slate-400">{t.services[id].note}</div>
+                        <div className="font-bold text-text-main dark:text-white">{words.label}</div>
+                        <div className="text-sm text-text-muted dark:text-slate-400">{words.note}</div>
                       </div>
                       {price !== null && (
                         <div className="text-right shrink-0">
@@ -1089,7 +1078,7 @@ export default function BookingFlow() {
                 </div>
                 {consoleRepair !== service && (
                   <p className="mt-3 text-sm text-text-muted dark:text-slate-400" aria-live="polite">
-                    {t.noLiquidMetal(deviceLabel(t, consoleId), t.services[repair].name, servicePrice(repair) ? formatPrice(servicePrice(repair)) : "")}
+                    {t.noLiquidMetal(deviceLabel(t, consoleId), serviceName(t, lang, repair), servicePrice(repair) ? formatPrice(servicePrice(repair)) : "")}
                   </p>
                 )}
               </div>
@@ -1313,7 +1302,7 @@ export default function BookingFlow() {
               <div className="flex gap-3">
                 <span className="w-14 shrink-0 text-text-muted dark:text-slate-400">{t.what}</span>
                 <span className="font-semibold text-text-main dark:text-white">
-                  {t.services[repair]?.name || result.service} · {deviceLabel(t, consoleId) || result.console}
+                  {serviceName(t, lang, repair) || result.service} · {deviceLabel(t, consoleId) || result.console}
                 </span>
               </div>
               {result.addOns?.length > 0 && (

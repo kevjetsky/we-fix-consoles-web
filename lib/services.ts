@@ -6,6 +6,7 @@ import {
   EthernetPort,
   Usb,
   Microchip,
+  MonitorCog,
   PlugZap,
   Power,
   Disc3,
@@ -18,278 +19,126 @@ import {
   Plug,
   Network,
   Gamepad2,
+  Wrench,
 } from 'lucide-react';
+import listAtBuild from './price-list.json';
 
-export type Service = {
+// The price list lives in Kpital OS: a service's name, price, words and place
+// are changed there (Products & Services, "Website"), never here. Pages are
+// built with the copy in price-list.json, which every publish refreshes
+// (scripts/refresh-price-list.mjs), and each visit then gets the list as it is
+// right now (lib/use-price-list.ts). This file only adds what is the website's
+// own: the order, the icons, the section titles and where a tap goes.
+
+type ListedService = {
   id: string;
-  icon: LucideIcon;
+  section: string;
   title: string;
-  description: string;
   titleEs: string;
+  description: string;
   descriptionEs: string;
   /** Price in USD before tax. 0 means free. */
   price: number;
   turnaround: string;
-  highlight?: boolean;
+  highlight: boolean;
 };
 
-export type ServiceCategory = {
+export type Service = ListedService & { icon: LucideIcon };
+
+/** An extra of the booking page: its price there, and what it usually costs. */
+type AddOnPrice = { price: number; regularPrice: number };
+
+export type PriceList = { services: Service[]; addOns: Record<string, AddOnPrice> };
+
+type Section = {
   id: string;
   title: string;
   titleEs: string;
   intro?: string;
   introEs?: string;
-  services: Service[];
 };
 
-// Single source of truth for the price list: the services page, the home page
-// and the structured data in app/layout.tsx all read from here.
-export const serviceCategories: ServiceCategory[] = [
-  {
-    id: 'diagnostics',
-    title: 'Diagnostics',
-    titleEs: 'Diagnóstico',
-    services: [
-      {
-        id: 'diagnostic',
-        icon: Stethoscope,
-        title: 'Free Diagnostic',
-        description: 'We find the problem before any work begins',
-        titleEs: 'Diagnóstico gratis',
-        descriptionEs: 'Encontramos la falla antes de empezar cualquier trabajo',
-        price: 0,
-        turnaround: 'Same Day',
-      },
-    ],
-  },
-  {
-    id: 'port-repairs',
-    title: 'Port Repairs',
-    titleEs: 'Reparación de puertos',
-    services: [
-      {
-        id: 'hdmi-port',
-        icon: Cable,
-        title: 'HDMI Port Repair',
-        description: 'Fixes "No Signal," a black screen, or a loose port',
-        titleEs: 'Reparación de puerto HDMI',
-        descriptionEs: 'Arregla "Sin señal", la pantalla negra o un puerto flojo',
-        price: 99.99,
-        turnaround: 'Same Day',
-      },
-      {
-        id: 'hdmi-port-advanced',
-        icon: Cpu,
-        title: 'HDMI Port Repair (Advanced)',
-        description: 'For damaged traces or pads under the port',
-        titleEs: 'Reparación de puerto HDMI (avanzada)',
-        descriptionEs: 'Para pistas o pads dañados debajo del puerto',
-        price: 129.99,
-        turnaround: '1-2 Days',
-        highlight: true,
-      },
-      {
-        id: 'ethernet-port',
-        icon: EthernetPort,
-        title: 'Ethernet Port Repair',
-        description: 'Restores a dead or loose wired connection',
-        titleEs: 'Reparación de puerto Ethernet',
-        descriptionEs: 'Recupera una conexión por cable muerta o floja',
-        price: 99.99,
-        turnaround: 'Same Day',
-      },
-      {
-        id: 'usb-port',
-        icon: Usb,
-        title: 'USB Port Repair',
-        description: "Fixes ports that won't charge or connect",
-        titleEs: 'Reparación de puerto USB',
-        descriptionEs: 'Para puertos que no cargan o no conectan',
-        price: 99.99,
-        turnaround: 'Same Day',
-      },
-    ],
-  },
-  {
-    id: 'board-power',
-    title: 'Board & Power Repairs',
-    titleEs: 'Placa y encendido',
-    services: [
-      {
-        id: 'bios',
-        icon: Microchip,
-        title: 'BIOS Repair',
-        description: 'For consoles that beep 3 times and shut off',
-        titleEs: 'Reparación de BIOS',
-        descriptionEs: 'Para consolas que pitan 3 veces y se apagan',
-        price: 149.99,
-        turnaround: '1-2 Days',
-        highlight: true,
-      },
-      {
-        id: 'fan-connector',
-        icon: PlugZap,
-        title: 'Fan Connector Repair',
-        description: 'Rebuilds a broken or burnt fan connector on the board',
-        titleEs: 'Reparación del conector del ventilador',
-        descriptionEs: 'Reconstruimos en la placa un conector roto o quemado',
-        price: 99.99,
-        turnaround: 'Same Day',
-      },
-      {
-        id: 'power-supply',
-        icon: Power,
-        title: 'Power Supply Replacement',
-        description: "New power supply for consoles that won't turn on",
-        titleEs: 'Cambio de fuente de poder',
-        descriptionEs: 'Fuente nueva para consolas que no prenden',
-        price: 139.99,
-        turnaround: 'Same Day',
-      },
-      {
-        id: 'disc-drive',
-        icon: Disc3,
-        title: 'Disc Drive Replacement',
-        description: "For drives that won't read, load, or eject discs",
-        titleEs: 'Cambio de lector de discos',
-        descriptionEs: 'Para lectores que no leen, no cargan o no expulsan discos',
-        price: 129.99,
-        turnaround: 'Same Day',
-      },
-      {
-        id: 'fan',
-        icon: Fan,
-        title: 'Fan Replacement',
-        description: 'New cooling fan for a noisy or dead fan',
-        titleEs: 'Cambio de ventilador',
-        descriptionEs: 'Ventilador nuevo para uno ruidoso o que no funciona',
-        price: 79.99,
-        turnaround: 'Same Day',
-      },
-    ],
-  },
-  {
-    id: 'cleaning-thermal',
-    title: 'Cleaning & Thermal',
-    titleEs: 'Limpieza y temperatura',
-    services: [
-      {
-        id: 'deep-clean',
-        icon: Sparkles,
-        title: 'Full Deep Clean',
-        description: 'Complete teardown and internal cleaning',
-        titleEs: 'Limpieza profunda completa',
-        descriptionEs: 'Se desarma por completo y se limpia por dentro',
-        price: 79.99,
-        turnaround: 'Same Day',
-      },
-      {
-        id: 'deep-clean-liquid-metal',
-        icon: Droplets,
-        title: 'Full Deep Clean + Liquid Metal',
-        description: 'PS5 — full teardown and cleaning plus fresh liquid metal',
-        titleEs: 'Limpieza profunda completa + metal líquido',
-        descriptionEs: 'PS5: se desarma, se limpia y lleva metal líquido nuevo',
-        price: 99.99,
-        turnaround: 'Same Day',
-        highlight: true,
-      },
-    ],
-  },
+export type ServiceCategory = Section & { services: Service[] };
+
+const SECTIONS: Section[] = [
+  { id: 'diagnostics', title: 'Diagnostics', titleEs: 'Diagnóstico' },
+  { id: 'port-repairs', title: 'Port Repairs', titleEs: 'Reparación de puertos' },
+  { id: 'board-power', title: 'Board & Power Repairs', titleEs: 'Placa y encendido' },
+  { id: 'cleaning-thermal', title: 'Cleaning & Thermal', titleEs: 'Limpieza y temperatura' },
   {
     id: 'bundles',
     title: 'Bundles',
     titleEs: 'Paquetes',
     intro: 'Repairs that often go together on the PS5, priced as a package and done in one visit.',
     introEs: 'Reparaciones que suelen ir juntas en el PS5, con precio de paquete y en una sola visita.',
-    services: [
-      {
-        id: 'hdmi-liquid-metal',
-        icon: Package,
-        title: 'HDMI Port Repair + Liquid Metal',
-        description: 'PS5 — new HDMI port and fresh liquid metal',
-        titleEs: 'Puerto HDMI + metal líquido',
-        descriptionEs: 'PS5: puerto HDMI nuevo y metal líquido nuevo',
-        price: 129.99,
-        turnaround: 'Same Day',
-        highlight: true,
-      },
-      {
-        id: 'hdmi-deep-clean-liquid-metal',
-        icon: PackagePlus,
-        title: 'HDMI + Full Deep Clean + Liquid Metal',
-        description: 'PS5 — new HDMI port, full teardown and cleaning, and fresh liquid metal',
-        titleEs: 'HDMI + limpieza profunda + metal líquido',
-        descriptionEs: 'PS5: puerto HDMI nuevo, limpieza completa y metal líquido nuevo',
-        price: 179.99,
-        turnaround: 'Same Day',
-        highlight: true,
-      },
-    ],
   },
-  {
-    id: 'controller',
-    title: 'Controller Repairs',
-    titleEs: 'Reparación de controles',
-    services: [
-      {
-        id: 'stick-drift',
-        icon: Joystick,
-        title: 'Stick Drift Repair',
-        description: 'TMR magnetic sticks installed, built to resist drift',
-        titleEs: 'Reparación de stick drift',
-        descriptionEs: 'Si el control se mueve solo: joysticks magnéticos TMR, hechos para no desviarse',
-        price: 45,
-        turnaround: 'Same Day',
-        highlight: true,
-      },
-    ],
-  },
-  {
-    id: 'parts',
-    title: 'Parts & Accessories',
-    titleEs: 'Piezas y accesorios',
-    services: [
-      {
-        id: 'hdmi-cable',
-        icon: Plug,
-        title: 'HDMI Cable',
-        description: 'High-speed 4K HDMI cable',
-        titleEs: 'Cable HDMI',
-        descriptionEs: 'Cable HDMI 4K de alta velocidad',
-        price: 10,
-        turnaround: 'In Stock',
-      },
-      {
-        id: 'lan-cable',
-        icon: Network,
-        title: 'LAN Cable',
-        description: 'Ethernet cable for a stable wired connection',
-        titleEs: 'Cable de red (LAN)',
-        descriptionEs: 'Cable Ethernet para una conexión estable',
-        price: 10,
-        turnaround: 'In Stock',
-      },
-      {
-        id: 'stick-caps',
-        icon: Gamepad2,
-        title: 'Controller Stick Caps',
-        description: 'Fresh replacement thumbstick caps',
-        titleEs: 'Gomas para joysticks',
-        descriptionEs: 'Gomas de repuesto para los joysticks',
-        price: 10,
-        turnaround: 'In Stock',
-      },
-    ],
-  },
+  { id: 'controller', title: 'Controller Repairs', titleEs: 'Reparación de controles' },
+  { id: 'parts', title: 'Parts & Accessories', titleEs: 'Piezas y accesorios' },
 ];
 
-export const allServices: Service[] = serviceCategories.flatMap((category) => category.services);
+// Each service's icon, in the order they show. One added in Kpital OS that is
+// not here gets a wrench and goes last in its section.
+const ICONS: Record<string, LucideIcon> = {
+  diagnostic: Stethoscope,
+  'hdmi-port': Cable,
+  'hdmi-port-advanced': Cpu,
+  'ethernet-port': EthernetPort,
+  'usb-port': Usb,
+  bios: Microchip,
+  'software-repair': MonitorCog,
+  'fan-connector': PlugZap,
+  'power-supply': Power,
+  'disc-drive': Disc3,
+  fan: Fan,
+  'deep-clean': Sparkles,
+  'deep-clean-liquid-metal': Droplets,
+  'hdmi-liquid-metal': Package,
+  'hdmi-deep-clean-liquid-metal': PackagePlus,
+  'stick-drift': Joystick,
+  'hdmi-cable': Plug,
+  'lan-cable': Network,
+  'stick-caps': Gamepad2,
+};
 
-export function getService(id: string): Service {
-  const service = allServices.find((s) => s.id === id);
-  if (!service) throw new Error(`Unknown service id: ${id}`);
-  return service;
+const ORDER = Object.keys(ICONS);
+const place = (service: Service) => (ORDER.includes(service.id) ? ORDER.indexOf(service.id) : ORDER.length);
+
+function build(data: { services: ListedService[]; addOns: Record<string, AddOnPrice> }): PriceList {
+  const services = data.services.map((service) => ({ ...service, icon: ICONS[service.id] ?? Wrench }));
+  return { services: services.sort((a, b) => place(a) - place(b)), addOns: data.addOns };
+}
+
+const builtWith = build(listAtBuild);
+let current = builtWith;
+const listeners = new Set<() => void>();
+
+/** The list now: as the server last sent it, or as it was at build time. */
+export const priceList = () => current;
+export const priceListAtBuild = () => builtWith;
+
+/** Takes the server's answer. Anything that isn't a price list is ignored. */
+export function setPriceList(data: unknown) {
+  const { services, addOns } = (data ?? {}) as Partial<{ services: ListedService[]; addOns: Record<string, AddOnPrice> }>;
+  if (!Array.isArray(services) || services.length === 0) return;
+  current = build({ services, addOns: addOns ?? {} });
+  listeners.forEach((listener) => listener());
+}
+
+export function onPriceListChange(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+/** The service with this id, or undefined when it is not on the website now. */
+export const getService = (id: string): Service | undefined => current.services.find((service) => service.id === id);
+
+/** The Repair Services page: each section that has something in it. */
+export function categoriesOf(list: PriceList): ServiceCategory[] {
+  return SECTIONS.map((section) => ({ ...section, services: list.services.filter((service) => service.section === section.id) })).filter(
+    (section) => section.services.length > 0
+  );
 }
 
 /** "$99.99", or "$45" for whole-dollar prices. */
@@ -310,21 +159,12 @@ export function localCategory(category: ServiceCategory, lang: 'en' | 'es') {
   return lang === 'es' ? { title: category.titleEs, intro: category.introEs } : { title: category.title, intro: category.intro };
 }
 
-// Which booking-page option each repair opens (components/booking/BookingFlow
-// SERVICES). Repairs without their own option open "Something else" with the
-// repair's name typed in for the customer. Parts are bought during a visit,
-// so they have no booking link.
+// The repairs with their own option on the booking page (lib/booking/services.js).
+// Any other opens "Something else" with the repair's name typed in for the customer.
 const BOOKING_OPTION: Record<string, string> = {
-  diagnostic: 'other',
   'hdmi-port': 'hdmi',
   'hdmi-port-advanced': 'hdmi',
-  'ethernet-port': 'other',
-  'usb-port': 'other',
-  bios: 'other',
   'fan-connector': 'fan_connector',
-  'power-supply': 'other',
-  'disc-drive': 'other',
-  fan: 'other',
   'deep-clean': 'deep_clean',
   'deep-clean-liquid-metal': 'deep_clean_liquid_metal',
   'hdmi-liquid-metal': 'hdmi_liquid_metal',
@@ -332,10 +172,10 @@ const BOOKING_OPTION: Record<string, string> = {
   'stick-drift': 'stick_drift',
 };
 
-/** "/book?service=hdmi", or null for parts. */
+/** "/book?service=hdmi", or null for parts: they are bought during a visit. */
 export function bookingHref(service: Service, lang: 'en' | 'es'): string | null {
-  const option = BOOKING_OPTION[service.id];
-  if (!option) return null;
+  if (service.section === 'parts') return null;
+  const option = BOOKING_OPTION[service.id] ?? 'other';
   const params = new URLSearchParams({ service: option });
   if (option === 'other' && service.id !== 'diagnostic') params.set('issue', localService(service, lang).title);
   return `/book?${params}`;
