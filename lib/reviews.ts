@@ -1,8 +1,9 @@
-// From the We-Fix-Consoles Google listing (checked 2026-12-01). Update the
-// rating and count from the listing now and then.
+// From the We-Fix-Consoles Google listing (checked 2027-01-01). Update the
+// rating and count from the listing now and then. The rating is text so a 5.0
+// does not show as 5.
 export const GOOGLE_RATING = {
-  stars: 4.9,
-  count: 69,
+  stars: '5.0',
+  count: 85,
   url: 'https://maps.google.com/?cid=3789396990513343916',
 };
 
